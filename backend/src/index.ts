@@ -28,11 +28,14 @@ app.get('/health', (_req, res) => {
 
 // API routes
 import authRoutes from './routes/authRoutes.js'
+import dareRoutes from './routes/dareRoutes.js'
+import userRoutes from './routes/userRoutes.js'
+import notificationRoutes from './routes/notificationRoutes.js'
 
 app.use('/api/auth', authRoutes)
-// app.use('/api/dares', dareRoutes)
-// app.use('/api/users', userRoutes)
-// app.use('/api/notifications', notificationRoutes)
+app.use('/api/dares', dareRoutes)
+app.use('/api/users', userRoutes)
+app.use('/api/notifications', notificationRoutes)
 
 // Error handling middleware (must be last)
 app.use(errorHandler)

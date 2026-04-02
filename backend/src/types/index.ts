@@ -38,3 +38,39 @@ export interface AuthenticatedRequest extends Request {
   userId?: string
   user?: Omit<User, 'passwordHash'>
 }
+
+// Dare types
+export interface Dare {
+  id: string
+  text: string
+  detailText: string | null
+  mode: Mode
+  category: string | null
+  createdAt: Date
+}
+
+// Dare log types
+export interface DareLog {
+  id: string
+  userId: string
+  dareId: string
+  assignedDate: Date
+  completedAt: Date | null
+  wasCompleted: boolean
+  modeAtCompletion: Mode
+  createdAt: Date
+}
+
+// Dare assignment result
+export interface DareAssignmentResult {
+  dare: Dare
+  isNew: boolean
+}
+
+// User stats
+export interface UserStats {
+  currentStreak: number
+  longestStreak: number
+  totalCompletions: number
+  completionRate: number
+}

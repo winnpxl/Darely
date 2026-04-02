@@ -63,40 +63,40 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 6: Sign-out terminates session**
     - **Validates: Requirements 1.7, 1.8**
 
-- [ ] 3. Backend dare assignment and management
-  - [ ] 3.1 Implement dare assignment logic
+- [x] 3. Backend dare assignment and management
+  - [x] 3.1 Implement dare assignment logic
     - Create service function to check for existing dare for current date
     - Implement random dare selection filtered by mode
     - Create dare_log entry for new assignments
     - Handle timezone considerations using server time
     - _Requirements: 3.1, 3.2, 3.3, 3.5, 3.6_
   
-  - [ ] 3.2 Implement GET /api/dares/today endpoint
+  - [x] 3.2 Implement GET /api/dares/today endpoint
     - Query dare_logs for user's dare on current date
     - If no dare exists, trigger assignment logic
     - Return dare with isNew flag
     - _Requirements: 3.1, 3.5_
   
-  - [ ]* 3.3 Write property tests for dare assignment
+  - [x]* 3.3 Write property tests for dare assignment
     - **Property 7: New day assigns new dare**
     - **Property 8: One dare per user per day**
     - **Property 9: Dare matches user mode**
     - **Validates: Requirements 3.1, 3.2, 3.3, 3.5_
   
-  - [ ] 3.4 Implement POST /api/dares/spin endpoint
+  - [x] 3.4 Implement POST /api/dares/spin endpoint
     - Query current dare for today
     - Select new random dare excluding current dare_id
     - Update dare_log with new dare_id
     - Return new dare
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
   
-  - [ ]* 3.5 Write property tests for spin functionality
+  - [x]* 3.5 Write property tests for spin functionality
     - **Property 11: Spin assigns different dare**
     - **Property 12: Unlimited spins allowed**
     - **Validates: Requirements 4.2, 4.3, 4.5_
 
-- [ ] 4. Backend streak calculation and completion
-  - [ ] 4.1 Implement streak calculation logic
+- [x] 4. Backend streak calculation and completion
+  - [x] 4.1 Implement streak calculation logic
     - Create service function to calculate streak based on last_active_date
     - Handle consecutive day logic (yesterday → increment)
     - Handle missed day logic (before yesterday → reset to 1)
@@ -104,7 +104,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Update longest_streak when current exceeds it
     - _Requirements: 5.3, 5.4, 5.5_
   
-  - [ ] 4.2 Implement POST /api/dares/complete endpoint
+  - [x] 4.2 Implement POST /api/dares/complete endpoint
     - Update dare_log: set was_completed = true, completed_at = now()
     - Update user: last_active_date = today, increment total_completions
     - Call streak calculation logic and update current_streak
@@ -112,7 +112,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Prevent duplicate completions for same dare
     - _Requirements: 5.1, 5.2, 5.3, 5.8_
   
-  - [ ]* 4.3 Write property tests for completion and streaks
+  - [x]* 4.3 Write property tests for completion and streaks
     - **Property 13: Completion records timestamp**
     - **Property 14: Completion increments streak**
     - **Property 15: Consecutive completions maintain streak**
@@ -120,61 +120,61 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 17: One completion per dare per day**
     - **Validates: Requirements 5.2, 5.3, 5.4, 5.5, 5.8_
 
-- [ ] 5. Backend user profile and preferences
-  - [ ] 5.1 Implement GET /api/users/profile endpoint
+- [x] 5. Backend user profile and preferences
+  - [x] 5.1 Implement GET /api/users/profile endpoint
     - Query user data with current stats
     - Calculate completion rate from total_completions and account age
     - Return user profile with statistics
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
   
-  - [ ] 5.2 Implement GET /api/users/history endpoint
+  - [x] 5.2 Implement GET /api/users/history endpoint
     - Query dare_logs for user with pagination (limit, offset)
     - Join with dares table to include dare text
     - Return history with completion dates
     - _Requirements: 10.5, 10.6_
   
-  - [ ] 5.3 Implement PATCH /api/users/preferences endpoint
+  - [x] 5.3 Implement PATCH /api/users/preferences endpoint
     - Update user mode, notifications_enabled, or other preferences
     - Validate mode is one of: chill, chaos, wholesome
     - Return updated user object
     - _Requirements: 6.4, 11.2, 11.3, 11.6_
   
-  - [ ]* 5.4 Write property tests for preferences
+  - [x]* 5.4 Write property tests for preferences
     - **Property 18: Mode switch updates active mode**
     - **Property 20: Mode persists across sessions**
     - **Property 25: Notification toggle updates preference**
     - **Property 26: Preferences persist across sessions**
     - **Validates: Requirements 6.4, 6.6, 11.3, 11.6_
 
-- [ ] 6. Backend mode switching with dare reassignment
-  - [ ] 6.1 Implement mode switch logic with dare reassignment
+- [x] 6. Backend mode switching with dare reassignment
+  - [x] 6.1 Implement mode switch logic with dare reassignment
     - When mode changes via PATCH /api/users/preferences, check for today's dare
     - If dare exists for today, assign new dare matching new mode (like spin)
     - If no dare for today, normal assignment will handle it
     - Return new dare in response
     - _Requirements: 6.4, 6.5_
   
-  - [ ]* 6.2 Write property test for mode switch dare assignment
+  - [x]* 6.2 Write property test for mode switch dare assignment
     - **Property 19: Mode switch assigns new dare**
     - **Validates: Requirements 6.5_
 
-- [ ] 7. Backend notification subscription management
-  - [ ] 7.1 Implement POST /api/notifications/subscribe endpoint
+- [x] 7. Backend notification subscription management
+  - [x] 7.1 Implement POST /api/notifications/subscribe endpoint
     - Store push subscription (endpoint, p256dh_key, auth_key) for user
     - Handle duplicate subscriptions (upsert by user_id and endpoint)
     - Return success confirmation
     - _Requirements: 13.1_
   
-  - [ ] 7.2 Implement DELETE /api/notifications/unsubscribe endpoint
+  - [x] 7.2 Implement DELETE /api/notifications/unsubscribe endpoint
     - Remove push subscription for user
     - Return success confirmation
     - _Requirements: 11.3_
   
-  - [ ]* 7.3 Write property tests for notification preferences
+  - [x]* 7.3 Write property tests for notification preferences
     - **Property 34: No notifications when permission denied**
     - **Validates: Requirements 13.7_
 
-- [ ] 8. Checkpoint - Backend API complete
+- [x] 8. Checkpoint - Backend API complete
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 9. Frontend project setup and routing
