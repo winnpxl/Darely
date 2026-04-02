@@ -177,37 +177,37 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
 - [x] 8. Checkpoint - Backend API complete
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 9. Frontend project setup and routing
-  - [ ] 9.1 Initialize React app with TypeScript and Vite
+- [x] 9. Frontend project setup and routing
+  - [x] 9.1 Initialize React app with TypeScript and Vite
     - Create React app in frontend workspace with Vite
     - Configure TypeScript with strict mode
     - Set up Tailwind CSS with dark mode configuration
     - Install dependencies: react-router-dom, zustand (or Context API)
     - _Requirements: 19.1, 12.1_
   
-  - [ ] 9.2 Set up React Router with authentication routes
+  - [x] 9.2 Set up React Router with authentication routes
     - Create router with routes: /, /signin, /signup, /onboarding, /profile, /settings, /challenge
     - Implement ProtectedRoute component that checks authentication
     - Redirect unauthenticated users to /signin
     - Redirect authenticated users from /signin to /
     - _Requirements: 1.4, 2.7_
 
-- [ ] 10. Frontend authentication service and state
-  - [ ] 10.1 Create AuthService for API communication
+- [x] 10. Frontend authentication service and state
+  - [x] 10.1 Create AuthService for API communication
     - Implement signUp, signIn, signOut, verifyToken methods
     - Store JWT token in localStorage
     - Add Authorization header to authenticated requests
     - Handle token expiration and refresh
     - _Requirements: 1.1, 1.2, 1.5, 1.8_
   
-  - [ ] 10.2 Create authentication state management
+  - [x] 10.2 Create authentication state management
     - Set up Zustand store (or Context) for auth state
     - Track: isAuthenticated, user, token, loading, error
     - Implement actions: login, logout, setUser, setError
     - Persist token to localStorage on login
     - _Requirements: 1.7_
   
-  - [ ] 10.3 Implement SignUp screen component
+  - [x] 10.3 Implement SignUp screen component
     - Create form with email and password inputs
     - Add validation for email format and password strength
     - Display error messages for invalid input
@@ -215,7 +215,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Navigate to onboarding on successful signup
     - _Requirements: 1.1, 1.2, 1.3_
   
-  - [ ] 10.4 Implement SignIn screen component
+  - [x] 10.4 Implement SignIn screen component
     - Create form with email and password inputs
     - Display error messages for authentication failures
     - Call AuthService.signIn on form submission

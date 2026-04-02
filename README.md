@@ -59,11 +59,52 @@ darely/
 
 ## Development
 
-- **Backend**: `npm run dev:backend`
-- **Frontend**: `npm run dev:frontend`
+- **Backend**: `npm run dev:backend` (runs on port 5000)
+- **Frontend**: `npm run dev:frontend` (runs on port 3000)
 - **Lint**: `npm run lint`
 - **Format**: `npm run format`
-- **Test**: `npm run test`
+- **Test Backend**: `cd backend && npm test`
+- **Test Frontend**: `cd frontend && npm test`
+
+## API Endpoints
+
+### Authentication
+- `POST /api/auth/signup` - Create new account
+- `POST /api/auth/signin` - Sign in
+- `POST /api/auth/signout` - Sign out
+- `GET /api/auth/verify` - Verify token
+
+### Dares
+- `GET /api/dares/today` - Get today's dare
+- `POST /api/dares/spin` - Spin for new dare
+- `POST /api/dares/complete` - Complete dare
+
+### User
+- `GET /api/users/profile` - Get user profile
+- `GET /api/users/history` - Get dare history
+- `PATCH /api/users/preferences` - Update preferences
+
+### Notifications
+- `POST /api/notifications/subscribe` - Subscribe to push notifications
+- `DELETE /api/notifications/unsubscribe` - Unsubscribe
+
+## Development Status
+
+### Completed (Tasks 1-10)
+- ✅ Backend API complete with all endpoints
+- ✅ Comprehensive property-based tests
+- ✅ Frontend project setup with Vite and React
+- ✅ React Router with authentication routes
+- ✅ Authentication service and state management
+- ✅ SignUp and SignIn screens
+
+### Upcoming (Tasks 11-30)
+- Onboarding flow
+- Home screen with dare display
+- Shared components
+- Profile and Settings screens
+- Dark mode and theming
+- PWA capabilities and offline support
 
 ## Tech Stack
 
