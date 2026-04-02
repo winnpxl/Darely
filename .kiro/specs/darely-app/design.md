@@ -678,3 +678,880 @@ interface StreakHistoryEntry {
 - Must be one of: 'chill', 'chaos', 'wholesome'
 - Case-insensitive, normalized to lowercase
 
+
+## Correctness Properties
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a system—essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+### Property 1: Valid Sign-Up Creates User Account
+
+*For any* valid email and password combination, submitting sign-up credentials should create a new user account in the database with a unique user ID.
+
+**Validates: Requirements 1.2**
+
+### Property 2: Invalid Sign-Up Displays Error
+
+*For any* invalid credentials (malformed email, weak password, duplicate email), submitting sign-up should display a descriptive error message and not create a user account.
+
+**Validates: Requirements 1.3**
+
+### Property 3: Valid Sign-In Creates Session
+
+*For any* existing user with valid credentials, signing in should create an authenticated session with a valid JWT token.
+
+**Validates: Requirements 1.5**
+
+### Property 4: Invalid Sign-In Displays Error
+
+*For any* invalid sign-in attempt (wrong password, non-existent email), the system should display an authentication error and not create a session.
+
+**Validates: Requirements 1.6**
+
+### Property 5: Session Persistence Across Refreshes
+
+*For any* authenticated session, refreshing the browser should maintain the session and keep the user authenticated.
+
+**Validates: Requirements 1.7**
+
+### Property 6: Sign-Out Terminates Session
+
+*For any* active session, signing out should invalidate the session token and prevent further authenticated requests.
+
+**Validates: Requirements 1.8**
+
+### Property 7: New Day Assigns New Dare
+
+*For any* user accessing the application on a new day (where no dare exists for current date), the system should automatically assign a new dare.
+
+**Validates: Requirements 3.1, 3.5**
+
+### Property 8: One Dare Per User Per Day
+
+*For any* user and any specific date, the system should assign exactly one dare, ensuring uniqueness by user-date combination.
+
+**Validates: Requirements 3.2**
+
+### Property 9: Dare Matches User Mode
+
+*For any* dare assignment (initial or spin), the assigned dare's mode should match the user's currently active mode.
+
+**Validates: Requirements 3.3, 4.4**
+
+### Property 10: Dare Persistence Until Change
+
+*For any* assigned dare, it should remain the same dare when queried multiple times until either the day changes or the user spins for a new one.
+
+**Validates: Requirements 3.6**
+
+### Property 11: Spin Assigns Different Dare
+
+*For any* current dare, spinning should assign a different dare (different dare ID) for the same day.
+
+**Validates: Requirements 4.2, 4.3**
+
+### Property 12: Unlimited Spins Allowed
+
+*For any* user on any day, the system should allow an unlimited number of spin operations without restriction.
+
+**Validates: Requirements 4.5**
+
+### Property 13: Completion Records Timestamp
+
+*For any* dare completion, the system should record a completion timestamp in the dare log entry.
+
+**Validates: Requirements 5.2**
+
+### Property 14: Completion Increments Streak
+
+*For any* user completing a dare on a consecutive day (where last_active_date was yesterday), the current streak should increment by exactly 1.
+
+**Validates: Requirements 5.3**
+
+### Property 15: Consecutive Completions Maintain Streak
+
+*For any* sequence of consecutive daily dare completions, the streak count should accumulate without reset.
+
+**Validates: Requirements 5.4**
+
+### Property 16: Missed Day Resets Streak
+
+*For any* user whose last_active_date is more than one day in the past, the current streak should reset to 0 (or 1 on next completion).
+
+**Validates: Requirements 5.5**
+
+### Property 17: One Completion Per Dare Per Day
+
+*For any* dare on any specific day, only the first completion attempt should succeed; subsequent attempts should be rejected or ignored.
+
+**Validates: Requirements 5.8**
+
+### Property 18: Mode Switch Updates Active Mode
+
+*For any* user selecting a different mode, the user's current_mode field should update to the newly selected mode.
+
+**Validates: Requirements 6.4**
+
+### Property 19: Mode Switch Assigns New Dare
+
+*For any* mode switch, the system should assign a new dare matching the newly selected mode's personality.
+
+**Validates: Requirements 6.5**
+
+### Property 20: Mode Persists Across Sessions
+
+*For any* user's mode selection, signing out and signing back in should preserve the selected mode.
+
+**Validates: Requirements 6.6**
+
+### Property 21: Viewing Dare Marks Active State
+
+*For any* dare that is viewed or accessed, the system should mark it as being in active state.
+
+**Validates: Requirements 9.1**
+
+### Property 22: Active State Persists Across Sessions
+
+*For any* dare in active state, the active state should persist across browser refreshes and sign-out/sign-in cycles.
+
+**Validates: Requirements 9.2**
+
+### Property 23: Completion Transitions to Completed State
+
+*For any* dare in active state, marking it complete should transition it from active state to completed state.
+
+**Validates: Requirements 9.4**
+
+### Property 24: New Day Clears Previous Active State
+
+*For any* dare in active state from a previous day, when a new day begins, the active state should be cleared.
+
+**Validates: Requirements 9.5**
+
+### Property 25: Notification Toggle Updates Preference
+
+*For any* user toggling notification settings, the notifications_enabled field should update to reflect the new preference.
+
+**Validates: Requirements 11.3**
+
+### Property 26: Preferences Persist Across Sessions
+
+*For any* user preferences (notifications, mode, etc.), signing out and signing back in should preserve all preference values.
+
+**Validates: Requirements 11.6**
+
+### Property 27: System Theme Preference Detection
+
+*For any* system dark mode preference setting, the application should detect and apply the corresponding theme (dark or light).
+
+**Validates: Requirements 12.2, 12.3, 12.4**
+
+### Property 28: Consistent Theme Across Screens
+
+*For any* screen in the application, the applied theme (dark or light) should be consistent with the detected system preference.
+
+**Validates: Requirements 12.5**
+
+### Property 29: Daily Notifications When Permitted
+
+*For any* user with notification permission granted and notifications_enabled = true, the system should send a daily notification at the configured time.
+
+**Validates: Requirements 13.1**
+
+### Property 30: Consistent Notification Timing
+
+*For any* sequence of daily notifications for a user, they should be sent at the same time each day.
+
+**Validates: Requirements 13.2**
+
+### Property 31: Notifications Include Dare Content
+
+*For any* notification sent, it should include dare-related content (dare text, reminder, or congratulations).
+
+**Validates: Requirements 13.3**
+
+### Property 32: Completion Triggers Congratulatory Notification
+
+*For any* user who completes their dare, the system should send a congratulatory notification.
+
+**Validates: Requirements 13.5**
+
+### Property 33: Incomplete Dare Triggers Reminder
+
+*For any* user who has not completed their dare by the reminder time, the system should send a reminder notification.
+
+**Validates: Requirements 13.6**
+
+### Property 34: No Notifications When Permission Denied
+
+*For any* user with notification permission denied, the application should function normally without attempting to send notifications.
+
+**Validates: Requirements 13.7**
+
+### Property 35: Share Generates Content
+
+*For any* completed dare, clicking share should generate shareable content containing dare information.
+
+**Validates: Requirements 14.2**
+
+### Property 36: Share Includes Dare Text
+
+*For any* shareable content generated, it should include the completed dare's text.
+
+**Validates: Requirements 14.3**
+
+### Property 37: Share Includes Streak
+
+*For any* shareable content generated, it should include the user's current streak count.
+
+**Validates: Requirements 14.4**
+
+### Property 38: Share Content Formatted for Social Media
+
+*For any* shareable content, it should be formatted appropriately for social media platforms (proper length, hashtags, etc.).
+
+**Validates: Requirements 14.6**
+
+### Property 39: Share Without Authentication
+
+*For any* share action, it should complete successfully without requiring additional social media authentication.
+
+**Validates: Requirements 14.7**
+
+### Property 40: Installed PWA Functions Correctly
+
+*For any* PWA instance installed to home screen, all core functionality (dare assignment, completion, navigation) should work correctly.
+
+**Validates: Requirements 15.3**
+
+### Property 41: Online State Syncs Data
+
+*For any* user action when network connectivity is available, data should synchronize with the backend within a reasonable time.
+
+**Validates: Requirements 15.5**
+
+### Property 42: Offline State Displays Cache
+
+*For any* data request when network connectivity is unavailable, the system should display cached content if available.
+
+**Validates: Requirements 15.6**
+
+### Property 43: Network Error Shows User-Friendly Message
+
+*For any* network error, the system should display a user-friendly error message (not technical stack traces).
+
+**Validates: Requirements 16.1**
+
+### Property 44: Auth Failure Shows Specific Error
+
+*For any* authentication failure, the system should display a specific authentication error message.
+
+**Validates: Requirements 16.2**
+
+### Property 45: Data Load Failure Shows Error State
+
+*For any* data loading failure, the system should display a loading error state with context about what failed.
+
+**Validates: Requirements 16.3**
+
+### Property 46: Failed Operations Provide Retry
+
+*For any* failed operation, the system should provide a retry option to the user.
+
+**Validates: Requirements 16.4**
+
+### Property 47: Backend Unavailable Shows Offline Message
+
+*For any* backend unavailability, the system should display an offline message indicating the service is unreachable.
+
+**Validates: Requirements 16.5**
+
+### Property 48: Errors Are Logged
+
+*For any* error that occurs, the system should log the error with sufficient context for debugging.
+
+**Validates: Requirements 16.6**
+
+### Property 49: Data Persistence Round-Trip
+
+*For any* user data, dare assignment, dare log entry, or session data, writing to the backend and then reading should return equivalent data.
+
+**Validates: Requirements 17.1, 17.2, 17.3, 17.4**
+
+### Property 50: Failed Sync Triggers Retry
+
+*For any* synchronization failure, the system should automatically retry the operation.
+
+**Validates: Requirements 17.6**
+
+### Property 51: Data Consistency After Sync
+
+*For any* data modified on the frontend, after successful synchronization, the backend should contain the same data values.
+
+**Validates: Requirements 17.7**
+
+### Property 52: Responsive Display Across Screen Widths
+
+*For any* screen width between 320px and 1920px, the application should display correctly without horizontal scrolling or broken layouts.
+
+**Validates: Requirements 19.2**
+
+### Property 53: Touch Targets Meet Minimum Size
+
+*For any* interactive element (button, link, input), the touch target should be at least 44x44 pixels for mobile accessibility.
+
+**Validates: Requirements 19.3**
+
+### Property 54: Typography Scales Responsively
+
+*For any* text element, the font size should scale appropriately based on screen width and user preferences.
+
+**Validates: Requirements 19.4**
+
+### Property 55: Loading Indicators During Async Operations
+
+*For any* asynchronous operation (API call, data fetch), a loading indicator should be displayed while the operation is in progress.
+
+**Validates: Requirements 20.1, 20.3**
+
+### Property 56: Loading Indicators Removed on Completion
+
+*For any* asynchronous operation that completes (success or failure), the loading indicator should be removed.
+
+**Validates: Requirements 20.4**
+
+### Property 57: Static Assets Are Cached
+
+*For any* static asset (images, CSS, JavaScript), it should be cached by the service worker for offline access and performance.
+
+**Validates: Requirements 20.7**
+
+
+## Error Handling
+
+### Error Categories
+
+**Authentication Errors:**
+- Invalid credentials (wrong password, non-existent email)
+- Expired session tokens
+- Missing authentication headers
+- Account already exists (duplicate email)
+
+**Validation Errors:**
+- Invalid email format
+- Weak password (< 8 characters)
+- Invalid mode selection
+- Missing required fields
+
+**Network Errors:**
+- Connection timeout
+- DNS resolution failure
+- Server unreachable
+- Request aborted
+
+**Server Errors:**
+- 500 Internal Server Error
+- 503 Service Unavailable
+- Database connection failures
+- Unexpected server exceptions
+
+**Data Errors:**
+- Dare not found
+- User not found
+- Invalid date format
+- Constraint violations (duplicate completion)
+
+**Client Errors:**
+- Service worker registration failure
+- IndexedDB access denied
+- Notification permission denied
+- Cache storage quota exceeded
+
+### Error Handling Strategies
+
+**Frontend Error Handling:**
+
+```typescript
+// API Error Handler
+async function handleApiError(error: ApiError): Promise<void> {
+  // Log error for debugging
+  console.error('API Error:', error)
+  
+  // Categorize and display user-friendly message
+  if (error.status === 401) {
+    // Authentication error - redirect to sign in
+    clearAuthToken()
+    navigate('/signin')
+    showToast('Your session has expired. Please sign in again.')
+  } else if (error.status === 404) {
+    // Resource not found
+    showToast('The requested resource was not found.')
+  } else if (error.status >= 500) {
+    // Server error
+    showToast('Something went wrong on our end. Please try again.')
+  } else if (error.status === 0) {
+    // Network error
+    showToast('Unable to connect. Check your internet connection.')
+  } else {
+    // Generic error
+    showToast(error.message || 'An unexpected error occurred.')
+  }
+}
+
+// Retry Logic
+async function retryOperation<T>(
+  operation: () => Promise<T>,
+  maxRetries: number = 3,
+  delay: number = 1000
+): Promise<T> {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      return await operation()
+    } catch (error) {
+      if (attempt === maxRetries) throw error
+      await sleep(delay * attempt) // Exponential backoff
+    }
+  }
+  throw new Error('Max retries exceeded')
+}
+```
+
+**Backend Error Handling:**
+
+```typescript
+// Express Error Middleware
+app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+  // Log error with context
+  logger.error({
+    message: err.message,
+    stack: err.stack,
+    path: req.path,
+    method: req.method,
+    userId: req.user?.id
+  })
+  
+  // Send appropriate response
+  if (err instanceof ValidationError) {
+    res.status(400).json({ error: err.message })
+  } else if (err instanceof AuthenticationError) {
+    res.status(401).json({ error: 'Authentication failed' })
+  } else if (err instanceof NotFoundError) {
+    res.status(404).json({ error: 'Resource not found' })
+  } else {
+    // Don't expose internal errors to client
+    res.status(500).json({ error: 'Internal server error' })
+  }
+})
+```
+
+### Error Recovery Patterns
+
+**Optimistic UI Updates:**
+- Update UI immediately on user action
+- Queue operation for backend sync
+- If sync fails, revert UI and show error
+- Provide retry option
+
+**Graceful Degradation:**
+- If notifications fail, app continues without them
+- If profile stats fail to load, show cached data
+- If dare history fails, show current dare only
+- If theme detection fails, default to dark mode
+
+**Offline Queue:**
+- Store failed operations in IndexedDB
+- Retry when connection restored
+- Show pending operations indicator
+- Allow user to view/cancel queued operations
+
+**Session Recovery:**
+- Detect expired token on any API call
+- Attempt silent token refresh if refresh token available
+- If refresh fails, redirect to sign in
+- Preserve user's location for post-auth redirect
+
+### User-Facing Error Messages
+
+**Mode-Aware Error Messages:**
+
+Chill Mode:
+- "Hmm, something's not quite right. Want to try that again?"
+- "No rush, but we couldn't connect. Check your internet?"
+- "Oops, that didn't work. Give it another shot when you're ready."
+
+Chaos Mode:
+- "NOPE! That didn't work! Try again!"
+- "Connection failed! RETRY NOW!"
+- "Error! But you got this! Hit retry!"
+
+Wholesome Mode:
+- "Oh no, something went wrong. But it's okay! Let's try again together."
+- "We couldn't connect right now. Take your time and try again when you're ready."
+- "That didn't quite work, but we believe in you! Want to try once more?"
+
+**Generic Fallback:**
+- Use neutral, friendly tone when mode context unavailable
+- Always provide actionable next steps
+- Avoid technical jargon
+
+## Testing Strategy
+
+### Testing Approach
+
+The Darely application requires a dual testing approach combining unit tests for specific examples and edge cases with property-based tests for universal correctness guarantees.
+
+**Unit Testing:**
+- Specific examples demonstrating correct behavior
+- Edge cases and boundary conditions
+- Integration points between components
+- Error conditions and failure scenarios
+- UI component rendering and interaction
+
+**Property-Based Testing:**
+- Universal properties that hold for all inputs
+- Comprehensive input coverage through randomization
+- Streak calculation logic across various scenarios
+- Data persistence and synchronization
+- Authentication and session management
+
+### Property-Based Testing Configuration
+
+**Library Selection:**
+- **JavaScript/TypeScript**: fast-check (recommended)
+- Minimum 100 iterations per property test
+- Configurable seed for reproducible failures
+- Shrinking support for minimal failing examples
+
+**Test Tagging Convention:**
+Each property test must include a comment referencing the design document property:
+
+```typescript
+// Feature: darely-app, Property 8: One Dare Per User Per Day
+test('should assign exactly one dare per user per day', async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.uuid(), // userId
+      fc.date(), // date
+      async (userId, date) => {
+        // Test implementation
+      }
+    ),
+    { numRuns: 100 }
+  )
+})
+```
+
+### Test Coverage by Component
+
+**Authentication Service:**
+
+Unit Tests:
+- Sign up with valid credentials creates user
+- Sign up with duplicate email returns error
+- Sign in with valid credentials returns token
+- Sign in with invalid password returns error
+- Sign out clears session token
+
+Property Tests:
+- Property 1: Valid sign-up creates user account
+- Property 2: Invalid sign-up displays error
+- Property 3: Valid sign-in creates session
+- Property 4: Invalid sign-in displays error
+- Property 5: Session persistence across refreshes
+- Property 6: Sign-out terminates session
+
+**Dare Service:**
+
+Unit Tests:
+- First dare assignment for new user
+- Dare assignment on new day
+- Spin replaces current dare
+- Completion marks dare as complete
+- Duplicate completion is rejected
+
+Property Tests:
+- Property 7: New day assigns new dare
+- Property 8: One dare per user per day
+- Property 9: Dare matches user mode
+- Property 10: Dare persistence until change
+- Property 11: Spin assigns different dare
+- Property 12: Unlimited spins allowed
+- Property 13: Completion records timestamp
+- Property 17: One completion per dare per day
+
+**Streak Calculation:**
+
+Unit Tests:
+- First completion sets streak to 1
+- Consecutive day completion increments streak
+- Same day completion doesn't change streak
+- Missed day resets streak to 0
+- Longest streak updates when current exceeds it
+
+Property Tests:
+- Property 14: Completion increments streak
+- Property 15: Consecutive completions maintain streak
+- Property 16: Missed day resets streak
+
+**Mode Management:**
+
+Unit Tests:
+- Default mode is 'chill'
+- Mode switch updates user preference
+- Mode switch triggers new dare assignment
+- Invalid mode is rejected
+
+Property Tests:
+- Property 18: Mode switch updates active mode
+- Property 19: Mode switch assigns new dare
+- Property 20: Mode persists across sessions
+
+**State Management:**
+
+Unit Tests:
+- Viewing dare marks it active
+- Completing dare transitions to completed
+- New day clears previous active state
+
+Property Tests:
+- Property 21: Viewing dare marks active state
+- Property 22: Active state persists across sessions
+- Property 23: Completion transitions to completed state
+- Property 24: New day clears previous active state
+
+**Notification Service:**
+
+Unit Tests:
+- Permission request shows browser prompt
+- Subscription stores push endpoint
+- Daily notification sent at configured time
+- Congratulatory notification on completion
+- Reminder notification for incomplete dare
+
+Property Tests:
+- Property 25: Notification toggle updates preference
+- Property 29: Daily notifications when permitted
+- Property 30: Consistent notification timing
+- Property 31: Notifications include dare content
+- Property 32: Completion triggers congratulatory notification
+- Property 33: Incomplete dare triggers reminder
+- Property 34: No notifications when permission denied
+
+**Social Sharing:**
+
+Unit Tests:
+- Share button generates content
+- Shared content includes dare text
+- Shared content includes streak
+- Share works without social auth
+
+Property Tests:
+- Property 35: Share generates content
+- Property 36: Share includes dare text
+- Property 37: Share includes streak
+- Property 38: Share content formatted for social media
+- Property 39: Share without authentication
+
+**PWA and Offline:**
+
+Unit Tests:
+- Service worker registers successfully
+- Manifest file is valid
+- Install prompt appears appropriately
+- Cached content loads offline
+- Queued operations sync on reconnection
+
+Property Tests:
+- Property 40: Installed PWA functions correctly
+- Property 41: Online state syncs data
+- Property 42: Offline state displays cache
+- Property 57: Static assets are cached
+
+**Error Handling:**
+
+Unit Tests:
+- Network error shows user-friendly message
+- Auth error redirects to sign in
+- 404 error shows not found message
+- 500 error shows server error message
+- Retry button triggers operation retry
+
+Property Tests:
+- Property 43: Network error shows user-friendly message
+- Property 44: Auth failure shows specific error
+- Property 45: Data load failure shows error state
+- Property 46: Failed operations provide retry
+- Property 47: Backend unavailable shows offline message
+- Property 48: Errors are logged
+
+**Data Persistence:**
+
+Unit Tests:
+- User data saves to database
+- Dare assignment saves to database
+- Completion saves to dare log
+- Session saves to database
+- Failed sync retries operation
+
+Property Tests:
+- Property 49: Data persistence round-trip
+- Property 50: Failed sync triggers retry
+- Property 51: Data consistency after sync
+
+**Responsive Design:**
+
+Unit Tests:
+- Mobile viewport (375px) renders correctly
+- Tablet viewport (768px) renders correctly
+- Desktop viewport (1920px) renders correctly
+- Touch targets are minimum 44x44px
+- Typography scales with viewport
+
+Property Tests:
+- Property 52: Responsive display across screen widths
+- Property 53: Touch targets meet minimum size
+- Property 54: Typography scales responsively
+
+**Theme Support:**
+
+Unit Tests:
+- Dark mode is default
+- System preference detection works
+- Theme applies to all screens
+- Theme toggle updates preference
+
+Property Tests:
+- Property 27: System theme preference detection
+- Property 28: Consistent theme across screens
+
+**Loading States:**
+
+Unit Tests:
+- Loading spinner shows during API call
+- Loading spinner hides on success
+- Loading spinner hides on error
+- Multiple concurrent operations show loading
+
+Property Tests:
+- Property 55: Loading indicators during async operations
+- Property 56: Loading indicators removed on completion
+
+**Preferences:**
+
+Property Tests:
+- Property 26: Preferences persist across sessions
+
+### Integration Testing
+
+**End-to-End User Flows:**
+1. Sign up → Onboarding → First dare assignment → Completion → Streak increment
+2. Sign in → Spin for new dare → Mode switch → New dare assignment
+3. Complete dare → Share completion → Social media integration
+4. Miss day → Streak reset → New dare → Rebuild streak
+5. Offline completion → Reconnect → Sync → Verify backend state
+
+**API Integration Tests:**
+- All endpoints return correct status codes
+- Authentication middleware protects routes
+- Request validation rejects invalid data
+- Response format matches API contract
+- Database transactions maintain consistency
+
+### Performance Testing
+
+**Load Testing:**
+- 100 concurrent users signing in
+- 1000 concurrent dare assignments
+- 500 concurrent completions
+- Database query performance under load
+
+**Performance Benchmarks:**
+- Home screen loads in < 2 seconds on 3G
+- API response time < 500ms for 95th percentile
+- Service worker cache hit rate > 80%
+- Time to interactive < 3 seconds
+
+### Accessibility Testing
+
+**Manual Testing:**
+- Screen reader navigation (NVDA, JAWS, VoiceOver)
+- Keyboard-only navigation
+- High contrast mode
+- Text scaling to 200%
+
+**Automated Testing:**
+- axe-core accessibility checks
+- ARIA attribute validation
+- Color contrast ratios
+- Focus management
+
+### Test Execution
+
+**Continuous Integration:**
+- Run all unit tests on every commit
+- Run property tests on every pull request
+- Run integration tests before deployment
+- Run performance tests weekly
+
+**Test Reporting:**
+- Code coverage target: 80% for critical paths
+- Property test iterations: minimum 100
+- Failed test notifications to team
+- Performance regression alerts
+
+### Test Data Management
+
+**Test Fixtures:**
+- Sample users with various streak states
+- Sample dares for each mode
+- Sample dare logs with completion history
+- Sample sessions with various expiration states
+
+**Data Generators (for property tests):**
+```typescript
+// User generator
+const userGen = fc.record({
+  id: fc.uuid(),
+  email: fc.emailAddress(),
+  currentStreak: fc.nat(365),
+  longestStreak: fc.nat(365),
+  currentMode: fc.constantFrom('chill', 'chaos', 'wholesome'),
+  notificationsEnabled: fc.boolean()
+})
+
+// Dare generator
+const dareGen = fc.record({
+  id: fc.uuid(),
+  text: fc.string({ minLength: 10, maxLength: 200 }),
+  mode: fc.constantFrom('chill', 'chaos', 'wholesome')
+})
+
+// Date generator (within reasonable range)
+const dateGen = fc.date({
+  min: new Date('2024-01-01'),
+  max: new Date('2025-12-31')
+})
+```
+
+### Monitoring and Observability
+
+**Production Monitoring:**
+- Error rate tracking
+- API latency monitoring
+- User session duration
+- Streak completion rates
+- Notification delivery rates
+
+**Logging:**
+- Structured JSON logs
+- Log levels: ERROR, WARN, INFO, DEBUG
+- User action tracking (anonymized)
+- Performance metrics
+- Error stack traces
+
+**Alerting:**
+- Error rate exceeds 5%
+- API latency exceeds 1 second
+- Database connection failures
+- Service worker registration failures
+- Notification delivery failures
+
