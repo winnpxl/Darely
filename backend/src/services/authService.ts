@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
+import { randomUUID } from 'crypto'
 import { query } from '../db/index.js'
 import {
   ValidationError,
@@ -51,14 +52,17 @@ export async function signUp(
   // Hash password
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS)
 
+  // Generate UUID for new user
+  const userId = randomUUID()
+
   // Create user
   const result = await query(
-    `INSERT INTO users (email, password_hash, current_mode, notifications_enabled, onboarding_completed)
-     VALUES ($1, $2, $3, $4, $5)
+    `INSERT INTO users (id, email, password_hash, current_mode, notifications_enabled, onboarding_completed)
+     VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING id, email, current_streak, longest_streak, total_completions, 
                current_mode, notifications_enabled, onboarding_completed, 
                created_at, updated_at, last_active_date`,
-    [email.toLowerCase(), passwordHash, 'chill', false, false]
+    [userId, email.toLowerCase(), passwordHash, 'chill', false, false]
   )
 
   const user = result.rows[0]
@@ -72,11 +76,14 @@ export async function signUp(
   const expiresAt = new Date()
   expiresAt.setDate(expiresAt.getDate() + 30) // 30 days from now
 
+  // Generate session ID
+  const sessionId = randomUUID()
+
   // Create session
   await query(
-    `INSERT INTO user_sessions (user_id, token, expires_at)
-     VALUES ($1, $2, $3)`,
-    [user.id, token, expiresAt]
+    `INSERT INTO user_sessions (id, user_id, token, expires_at)
+     VALUES ($1, $2, $3, $4)`,
+    [sessionId, user.id, token, expiresAt.toISOString()]
   )
 
   return {
@@ -139,11 +146,14 @@ export async function signIn(
   const expiresAt = new Date()
   expiresAt.setDate(expiresAt.getDate() + 30)
 
+  // Generate session ID
+  const sessionId = randomUUID()
+
   // Create session
   await query(
-    `INSERT INTO user_sessions (user_id, token, expires_at)
-     VALUES ($1, $2, $3)`,
-    [user.id, token, expiresAt]
+    `INSERT INTO user_sessions (id, user_id, token, expires_at)
+     VALUES ($1, $2, $3, $4)`,
+    [sessionId, user.id, token, expiresAt.toISOString()]
   )
 
   return {
