@@ -26,8 +26,10 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
 })
 
-// API routes will be added here
-// app.use('/api/auth', authRoutes)
+// API routes
+import authRoutes from './routes/authRoutes.js'
+
+app.use('/api/auth', authRoutes)
 // app.use('/api/dares', dareRoutes)
 // app.use('/api/users', userRoutes)
 // app.use('/api/notifications', notificationRoutes)

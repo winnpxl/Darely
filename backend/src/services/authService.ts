@@ -1,0 +1,230 @@
+import bcrypt from 'bcrypt'
+import jwt from 'jsonwebtoken'
+import { query } from '../db/index.js'
+import {
+  ValidationError,
+  AuthenticationError,
+} from '../middleware/errorHandler.js'
+import { User, AuthResult } from '../types/index.js'
+
+const SALT_ROUNDS = 10
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key'
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '30d'
+
+// Email validation regex (RFC 5322 simplified)
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+// Validate email format
+function validateEmail(email: string): boolean {
+  return EMAIL_REGEX.test(email) && email.length <= 255
+}
+
+// Validate password strength
+function validatePassword(password: string): boolean {
+  return password.length >= 8 && password.length <= 128
+}
+
+// Sign up new user
+export async function signUp(
+  email: string,
+  password: string
+): Promise<AuthResult> {
+  // Validate email format
+  if (!validateEmail(email)) {
+    throw new ValidationError('Invalid email format')
+  }
+
+  // Validate password strength
+  if (!validatePassword(password)) {
+    throw new ValidationError('Password must be between 8 and 128 characters')
+  }
+
+  // Check if email already exists
+  const existingUser = await query('SELECT id FROM users WHERE email = $1', [
+    email.toLowerCase(),
+  ])
+
+  if (existingUser.rows.length > 0) {
+    throw new ValidationError('Email already exists')
+  }
+
+  // Hash password
+  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS)
+
+  // Create user
+  const result = await query(
+    `INSERT INTO users (email, password_hash, current_mode, notifications_enabled, onboarding_completed)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING id, email, current_streak, longest_streak, total_completions, 
+               current_mode, notifications_enabled, onboarding_completed, 
+               created_at, updated_at, last_active_date`,
+    [email.toLowerCase(), passwordHash, 'chill', false, false]
+  )
+
+  const user = result.rows[0]
+
+  // Generate JWT token
+  const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
+    expiresIn: JWT_EXPIRES_IN,
+  })
+
+  // Calculate expiration date
+  const expiresAt = new Date()
+  expiresAt.setDate(expiresAt.getDate() + 30) // 30 days from now
+
+  // Create session
+  await query(
+    `INSERT INTO user_sessions (user_id, token, expires_at)
+     VALUES ($1, $2, $3)`,
+    [user.id, token, expiresAt]
+  )
+
+  return {
+    userId: user.id,
+    token,
+    user: {
+      id: user.id,
+      email: user.email,
+      currentStreak: user.current_streak,
+      longestStreak: user.longest_streak,
+      totalCompletions: user.total_completions,
+      currentMode: user.current_mode,
+      notificationsEnabled: user.notifications_enabled,
+      onboardingCompleted: user.onboarding_completed,
+      createdAt: user.created_at,
+      updatedAt: user.updated_at,
+      lastActiveDate: user.last_active_date,
+    },
+  }
+}
+
+// Sign in existing user
+export async function signIn(
+  email: string,
+  password: string
+): Promise<AuthResult> {
+  // Validate inputs
+  if (!email || !password) {
+    throw new ValidationError('Email and password are required')
+  }
+
+  // Find user by email
+  const result = await query(
+    `SELECT id, email, password_hash, current_streak, longest_streak, 
+            total_completions, current_mode, notifications_enabled, 
+            onboarding_completed, created_at, updated_at, last_active_date
+     FROM users WHERE email = $1`,
+    [email.toLowerCase()]
+  )
+
+  if (result.rows.length === 0) {
+    throw new AuthenticationError('Invalid email or password')
+  }
+
+  const user = result.rows[0]
+
+  // Verify password
+  const isValidPassword = await bcrypt.compare(password, user.password_hash)
+
+  if (!isValidPassword) {
+    throw new AuthenticationError('Invalid email or password')
+  }
+
+  // Generate JWT token
+  const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
+    expiresIn: JWT_EXPIRES_IN,
+  })
+
+  // Calculate expiration date
+  const expiresAt = new Date()
+  expiresAt.setDate(expiresAt.getDate() + 30)
+
+  // Create session
+  await query(
+    `INSERT INTO user_sessions (user_id, token, expires_at)
+     VALUES ($1, $2, $3)`,
+    [user.id, token, expiresAt]
+  )
+
+  return {
+    userId: user.id,
+    token,
+    user: {
+      id: user.id,
+      email: user.email,
+      currentStreak: user.current_streak,
+      longestStreak: user.longest_streak,
+      totalCompletions: user.total_completions,
+      currentMode: user.current_mode,
+      notificationsEnabled: user.notifications_enabled,
+      onboardingCompleted: user.onboarding_completed,
+      createdAt: user.created_at,
+      updatedAt: user.updated_at,
+      lastActiveDate: user.last_active_date,
+    },
+  }
+}
+
+// Sign out user
+export async function signOut(token: string): Promise<void> {
+  // Delete session
+  await query('DELETE FROM user_sessions WHERE token = $1', [token])
+}
+
+// Verify JWT token
+export async function verifyToken(
+  token: string
+): Promise<Omit<User, 'passwordHash'> | null> {
+  try {
+    // Verify JWT signature and expiration
+    const decoded = jwt.verify(token, JWT_SECRET) as { userId: string }
+
+    // Check if session exists and is not expired
+    const sessionResult = await query(
+      `SELECT user_id, expires_at FROM user_sessions 
+       WHERE token = $1 AND expires_at > NOW()`,
+      [token]
+    )
+
+    if (sessionResult.rows.length === 0) {
+      return null
+    }
+
+    // Update last accessed time
+    await query(
+      `UPDATE user_sessions SET last_accessed_at = NOW() WHERE token = $1`,
+      [token]
+    )
+
+    // Get user data
+    const userResult = await query(
+      `SELECT id, email, current_streak, longest_streak, total_completions,
+              current_mode, notifications_enabled, onboarding_completed,
+              created_at, updated_at, last_active_date
+       FROM users WHERE id = $1`,
+      [decoded.userId]
+    )
+
+    if (userResult.rows.length === 0) {
+      return null
+    }
+
+    const user = userResult.rows[0]
+
+    return {
+      id: user.id,
+      email: user.email,
+      currentStreak: user.current_streak,
+      longestStreak: user.longest_streak,
+      totalCompletions: user.total_completions,
+      currentMode: user.current_mode,
+      notificationsEnabled: user.notifications_enabled,
+      onboardingCompleted: user.onboarding_completed,
+      createdAt: user.created_at,
+      updatedAt: user.updated_at,
+      lastActiveDate: user.last_active_date,
+    }
+  } catch (error) {
+    return null
+  }
+}

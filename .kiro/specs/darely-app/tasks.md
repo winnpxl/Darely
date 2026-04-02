@@ -28,37 +28,37 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Add request logging middleware
     - _Requirements: 1.1, 16.6_
 
-- [ ] 2. Backend authentication and session management
-  - [ ] 2.1 Implement user authentication endpoints
+- [x] 2. Backend authentication and session management
+  - [x] 2.1 Implement user authentication endpoints
     - Create POST /api/auth/signup endpoint with email/password validation
     - Create POST /api/auth/signin endpoint with bcrypt password verification
     - Create POST /api/auth/signout endpoint to invalidate sessions
     - Create GET /api/auth/verify endpoint for token validation
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8_
   
-  - [ ]* 2.2 Write property tests for authentication
+  - [x]* 2.2 Write property tests for authentication
     - **Property 1: Valid sign-up creates user account**
     - **Validates: Requirements 1.2**
   
-  - [ ]* 2.3 Write property tests for authentication errors
+  - [x]* 2.3 Write property tests for authentication errors
     - **Property 2: Invalid sign-up displays error**
     - **Validates: Requirements 1.3**
   
-  - [ ]* 2.4 Write property tests for sign-in
+  - [x]* 2.4 Write property tests for sign-in
     - **Property 3: Valid sign-in creates session**
     - **Validates: Requirements 1.5**
   
-  - [ ]* 2.5 Write property tests for sign-in errors
+  - [x]* 2.5 Write property tests for sign-in errors
     - **Property 4: Invalid sign-in displays error**
     - **Validates: Requirements 1.6**
   
-  - [ ] 2.6 Implement JWT middleware for protected routes
+  - [x] 2.6 Implement JWT middleware for protected routes
     - Create authentication middleware to verify JWT tokens
     - Extract user ID from token and attach to request object
     - Handle expired tokens and invalid signatures
     - _Requirements: 1.7_
   
-  - [ ]* 2.7 Write property tests for session management
+  - [x]* 2.7 Write property tests for session management
     - **Property 5: Session persistence across refreshes**
     - **Property 6: Sign-out terminates session**
     - **Validates: Requirements 1.7, 1.8**
