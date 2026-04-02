@@ -1,9 +1,9 @@
 export type Mode = 'chill' | 'chaos' | 'wholesome';
 
 export interface User {
-  id: number;
+  id: string;
   email: string;
-  mode: Mode;
+  currentMode: Mode;
   currentStreak: number;
   longestStreak: number;
   totalCompletions: number;
@@ -13,16 +13,16 @@ export interface User {
 }
 
 export interface Dare {
-  id: number;
+  id: string;
   text: string;
   detailText: string;
   mode: Mode;
 }
 
 export interface DareLog {
-  id: number;
-  userId: number;
-  dareId: number;
+  id: string;
+  userId: string;
+  dareId: string;
   assignedDate: string;
   wasCompleted: boolean;
   completedAt: string | null;
@@ -43,6 +43,13 @@ export interface CompletionResponse {
   success: boolean;
   streak: number;
   longestStreak: number;
+}
+
+export interface CompletionResult {
+  success: boolean;
+  streak: number;
+  longestStreak: number;
+  dareLog: DareLog;
 }
 
 export interface UserStats {

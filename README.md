@@ -90,18 +90,20 @@ darely/
 
 ## Development Status
 
-### Completed (Tasks 1-10)
+### Completed (Tasks 1-12)
 - ✅ Backend API complete with all endpoints
 - ✅ Comprehensive property-based tests
 - ✅ Frontend project setup with Vite and React
 - ✅ React Router with authentication routes
 - ✅ Authentication service and state management
 - ✅ SignUp and SignIn screens
+- ✅ Onboarding flow with 3 screens
+- ✅ Dare service and state management
+- ✅ Home screen with dare display, spin, and complete functionality
 
-### Upcoming (Tasks 11-30)
-- Onboarding flow
-- Home screen with dare display
-- Shared components
+### Upcoming (Tasks 13-30)
+- Shared components (Button, StreakDisplay, ModeSelector, LoadingSpinner, ErrorMessage)
+- Challenge Detail screen
 - Profile and Settings screens
 - Dark mode and theming
 - PWA capabilities and offline support

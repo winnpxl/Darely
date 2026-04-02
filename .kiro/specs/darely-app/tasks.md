@@ -223,8 +223,8 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Provide link to signup screen
     - _Requirements: 1.4, 1.5, 1.6_
 
-- [ ] 11. Frontend onboarding flow
-  - [ ] 11.1 Implement OnboardingFlow component with three screens
+- [x] 11. Frontend onboarding flow
+  - [x] 11.1 Implement OnboardingFlow component with three screens
     - Create carousel with three screens: concept, streaks, modes
     - Screen 1: Explain Darely concept with friendly copy
     - Screen 2: Explain streak mechanics and motivation
@@ -232,20 +232,20 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Add skip button and next/previous navigation
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.6_
   
-  - [ ] 11.2 Request notification permission after onboarding
+  - [x] 11.2 Request notification permission after onboarding
     - After completing onboarding, request notification permission
     - If granted, subscribe to push notifications via NotificationService
     - Navigate to home screen after permission flow
     - _Requirements: 2.5, 2.7_
 
-- [ ] 12. Frontend dare service and state
-  - [ ] 12.1 Create DareService for API communication
+- [x] 12. Frontend dare service and state
+  - [x] 12.1 Create DareService for API communication
     - Implement getTodaysDare, spinForNewDare, completeDare, getDareHistory methods
     - Handle loading states and errors
     - Return typed responses matching API contracts
     - _Requirements: 3.1, 4.1, 5.1, 10.5_
   
-  - [ ] 12.2 Create dare state management
+  - [x] 12.2 Create dare state management
     - Set up Zustand store (or Context) for dare state
     - Track: currentDare, isSpinning, isCompleting, error
     - Implement actions: setDare, spin, complete, clearError
