@@ -203,13 +203,18 @@ export async function query(text: string, params?: any[]) {
         const id = params?.[0];
         const tableName = sqliteQuery.match(/INTO\s+(\w+)/i)?.[1];
         const selectQuery = `SELECT ${returningMatch[1]} FROM ${tableName} WHERE id = ?`;
+        
+        console.log('INSERT with RETURNING:', { id, tableName, selectQuery });
+        
         const selectStmt = db.prepare(selectQuery);
         const row = selectStmt.get(id);
+        
+        console.log('Retrieved row:', row);
         
         const duration = Date.now() - start;
         console.log('Executed INSERT with RETURNING', { duration, rows: 1 });
         
-        return { rows: [row], rowCount: 1 };
+        return { rows: row ? [row] : [], rowCount: row ? 1 : 0 };
       }
       
       // Handle UPDATE with RETURNING

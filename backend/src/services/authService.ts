@@ -55,17 +55,17 @@ export async function signUp(
   // Generate UUID for new user
   const userId = randomUUID()
 
-  // Create user
+  // Create user (SQLite uses 0/1 for booleans)
   const result = await query(
     `INSERT INTO users (id, email, password_hash, current_mode, notifications_enabled, onboarding_completed)
      VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING id, email, current_streak, longest_streak, total_completions, 
                current_mode, notifications_enabled, onboarding_completed, 
                created_at, updated_at, last_active_date`,
-    [userId, email.toLowerCase(), passwordHash, 'chill', false, false]
+    [userId, email.toLowerCase(), passwordHash, 'chill', 0, 0]
   )
 
-  const user = result.rows[0]
+  const user = result.rows[0] as any
 
   // Generate JWT token
   const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
@@ -92,17 +92,18 @@ export async function signUp(
     user: {
       id: user.id,
       email: user.email,
-      currentStreak: user.current_streak,
-      longestStreak: user.longest_streak,
-      totalCompletions: user.total_completions,
+      currentStreak: user.current_streak || 0,
+      longestStreak: user.longest_streak || 0,
+      totalCompletions: user.total_completions || 0,
       currentMode: user.current_mode,
-      notificationsEnabled: user.notifications_enabled,
-      onboardingCompleted: user.onboarding_completed,
+      notificationsEnabled: Boolean(user.notifications_enabled),
+      onboardingCompleted: Boolean(user.onboarding_completed),
       createdAt: user.created_at,
       updatedAt: user.updated_at,
       lastActiveDate: user.last_active_date,
     },
   }
+}
 }
 
 // Sign in existing user
@@ -128,7 +129,7 @@ export async function signIn(
     throw new AuthenticationError('Invalid email or password')
   }
 
-  const user = result.rows[0]
+  const user = result.rows[0] as any
 
   // Verify password
   const isValidPassword = await bcrypt.compare(password, user.password_hash)
@@ -162,17 +163,18 @@ export async function signIn(
     user: {
       id: user.id,
       email: user.email,
-      currentStreak: user.current_streak,
-      longestStreak: user.longest_streak,
-      totalCompletions: user.total_completions,
+      currentStreak: user.current_streak || 0,
+      longestStreak: user.longest_streak || 0,
+      totalCompletions: user.total_completions || 0,
       currentMode: user.current_mode,
-      notificationsEnabled: user.notifications_enabled,
-      onboardingCompleted: user.onboarding_completed,
+      notificationsEnabled: Boolean(user.notifications_enabled),
+      onboardingCompleted: Boolean(user.onboarding_completed),
       createdAt: user.created_at,
       updatedAt: user.updated_at,
       lastActiveDate: user.last_active_date,
     },
   }
+}
 }
 
 // Sign out user
@@ -219,17 +221,17 @@ export async function verifyToken(
       return null
     }
 
-    const user = userResult.rows[0]
+    const user = userResult.rows[0] as any
 
     return {
       id: user.id,
       email: user.email,
-      currentStreak: user.current_streak,
-      longestStreak: user.longest_streak,
-      totalCompletions: user.total_completions,
+      currentStreak: user.current_streak || 0,
+      longestStreak: user.longest_streak || 0,
+      totalCompletions: user.total_completions || 0,
       currentMode: user.current_mode,
-      notificationsEnabled: user.notifications_enabled,
-      onboardingCompleted: user.onboarding_completed,
+      notificationsEnabled: Boolean(user.notifications_enabled),
+      onboardingCompleted: Boolean(user.onboarding_completed),
       createdAt: user.created_at,
       updatedAt: user.updated_at,
       lastActiveDate: user.last_active_date,
