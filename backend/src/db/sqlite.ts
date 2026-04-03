@@ -185,24 +185,39 @@ export async function query(text: string, params?: any[]) {
     // Handle NOW() function (SQLite uses datetime('now'))
     sqliteQuery = sqliteQuery.replace(/NOW\(\)/gi, "datetime('now')");
     
+    console.log('Original query:', text.substring(0, 100));
+    console.log('SQLite query:', sqliteQuery.substring(0, 100));
+    
     // Handle RETURNING clause (SQLite doesn't support it directly)
-    const returningMatch = sqliteQuery.match(/RETURNING\s+(.+?)(?:;|$)/i);
+    // Use dotall flag (s) to match across newlines
+    const returningMatch = sqliteQuery.match(/RETURNING\s+([\s\S]+?)(?:;|$)/i);
     const hasReturning = returningMatch !== null;
     
+    console.log('Has RETURNING:', hasReturning, returningMatch?.[1]?.substring(0, 50));
+    
     if (hasReturning) {
-      // Remove RETURNING clause
-      sqliteQuery = sqliteQuery.replace(/RETURNING\s+.+?(?:;|$)/i, '');
+      // Remove RETURNING clause (match across newlines)
+      sqliteQuery = sqliteQuery.replace(/RETURNING\s+[\s\S]+?(?:;|$)/i, '');
       
       // Handle INSERT with RETURNING
       if (sqliteQuery.trim().toUpperCase().startsWith('INSERT')) {
+        console.log('Processing INSERT with RETURNING');
+        console.log('Returning columns:', returningMatch[1]);
+        
         // Execute INSERT
         const stmt = db.prepare(sqliteQuery);
         const info = params ? stmt.run(...params) : stmt.run();
         
+        console.log('INSERT info:', info);
+        
         // Get the inserted row - the id should be the first parameter
         const id = params?.[0];
         const tableName = sqliteQuery.match(/INTO\s+(\w+)/i)?.[1];
-        const selectQuery = `SELECT ${returningMatch[1]} FROM ${tableName} WHERE id = ?`;
+        
+        // Clean up the RETURNING columns (remove newlines and extra spaces)
+        const returningColumns = returningMatch[1].trim().replace(/\s+/g, ' ');
+        
+        const selectQuery = `SELECT ${returningColumns} FROM ${tableName} WHERE id = ?`;
         
         console.log('INSERT with RETURNING:', { id, tableName, selectQuery });
         

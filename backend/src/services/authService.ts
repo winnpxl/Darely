@@ -104,7 +104,6 @@ export async function signUp(
     },
   }
 }
-}
 
 // Sign in existing user
 export async function signIn(
@@ -174,7 +173,6 @@ export async function signIn(
       lastActiveDate: user.last_active_date,
     },
   }
-}
 }
 
 // Sign out user
