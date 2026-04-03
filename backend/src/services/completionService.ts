@@ -42,7 +42,7 @@ export async function completeDare(
   // Update dare log: mark as completed
   await query(
     `UPDATE dare_logs
-     SET was_completed = true, completed_at = NOW()
+     SET was_completed = 1, completed_at = NOW()
      WHERE id = $1`,
     [log.id]
   )

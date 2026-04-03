@@ -10,7 +10,7 @@ import { User, AuthResult } from '../types/index.js'
 
 const SALT_ROUNDS = 10
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key'
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '30d'
+const JWT_EXPIRES_IN: string = process.env.JWT_EXPIRES_IN || '30d'
 
 // Email validation regex (RFC 5322 simplified)
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -64,6 +64,14 @@ export async function signUp(
                created_at, updated_at, last_active_date`,
     [userId, email.toLowerCase(), passwordHash, 'chill', 0, 0]
   )
+
+  console.log('Query result:', result);
+  console.log('Result rows:', result.rows);
+  console.log('First row:', result.rows[0]);
+
+  if (!result.rows || result.rows.length === 0) {
+    throw new Error('Failed to create user - no data returned from database');
+  }
 
   const user = result.rows[0] as any
 

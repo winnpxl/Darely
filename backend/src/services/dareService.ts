@@ -83,7 +83,7 @@ async function createDareLog(
   await query(
     `INSERT INTO dare_logs (user_id, dare_id, assigned_date, mode_at_completion, was_completed)
      VALUES ($1, $2, $3, $4, $5)`,
-    [userId, dareId, date, mode, false]
+    [userId, dareId, date, mode, 0]
   )
 }
 
