@@ -5,23 +5,42 @@ import { useAuthStore } from '../stores/authStore';
 
 export const HomeScreen: React.FC = () => {
   const { currentDare, isLoading, isSpinning, isCompleting, error, fetchTodaysDare, spin, complete } = useDareStore();
-  const { user } = useAuthStore();
+  const { user, setUser } = useAuthStore();
   const [showCelebration, setShowCelebration] = useState(false);
   const [newStreak, setNewStreak] = useState(0);
+  const [spinAnimation, setSpinAnimation] = useState(false);
 
   useEffect(() => {
     fetchTodaysDare();
   }, [fetchTodaysDare]);
 
   const handleSpin = async () => {
-    await spin();
+    try {
+      setSpinAnimation(true);
+      await spin();
+      // Animation continues for a moment after spin completes for better UX
+      setTimeout(() => setSpinAnimation(false), 500);
+    } catch (error) {
+      setSpinAnimation(false);
+      // Error is handled by the store
+    }
   };
 
   const handleComplete = async () => {
-    if (!currentDare) return;
+    if (!currentDare || !user) return;
     
     try {
       const result = await complete(currentDare.id);
+      
+      // Update user state with new streak values
+      setUser({
+        ...user,
+        currentStreak: result.streak,
+        longestStreak: result.longestStreak || user.longestStreak,
+        totalCompletions: user.totalCompletions + 1,
+        lastActiveDate: new Date().toISOString().split('T')[0]
+      });
+      
       setNewStreak(result.streak);
       setShowCelebration(true);
       setTimeout(() => setShowCelebration(false), 3000);
@@ -117,10 +136,12 @@ export const HomeScreen: React.FC = () => {
             <div className="flex flex-col sm:flex-row gap-4">
               <button
                 onClick={handleSpin}
-                disabled={isSpinning}
-                className="flex-1 min-h-[44px] px-6 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isSpinning || spinAnimation}
+                className={`flex-1 min-h-[44px] px-6 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                  spinAnimation ? 'animate-pulse' : ''
+                }`}
               >
-                {isSpinning ? (
+                {isSpinning || spinAnimation ? (
                   <span className="flex items-center justify-center gap-2">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-700 dark:border-gray-300"></div>
                     Spinning...
@@ -161,15 +182,24 @@ export const HomeScreen: React.FC = () => {
 
         {/* Celebration overlay */}
         {showCelebration && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-md text-center animate-bounce">
-              <div className="text-6xl mb-4">🎉</div>
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 animate-fadeIn">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-md text-center transform transition-all animate-bounce-in shadow-2xl">
+              <div className="text-6xl mb-4 animate-bounce">🎉</div>
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
                 Dare Complete!
               </h3>
-              <p className="text-lg text-gray-600 dark:text-gray-300">
-                {newStreak}-day streak! Keep it going!
+              <p className="text-lg text-gray-600 dark:text-gray-300 mb-4">
+                {newStreak === 1 ? (
+                  "You've started your streak! Keep it going!"
+                ) : newStreak >= 7 ? (
+                  `Amazing! ${newStreak}-day streak! You're on fire! 🔥`
+                ) : (
+                  `${newStreak}-day streak! Keep it going!`
+                )}
               </p>
+              {newStreak >= 7 && (
+                <div className="text-4xl animate-pulse">🔥</div>
+              )}
             </div>
           </div>
         )}

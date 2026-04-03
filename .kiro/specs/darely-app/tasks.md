@@ -251,8 +251,8 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Implement actions: setDare, spin, complete, clearError
     - _Requirements: 3.6, 4.6_
 
-- [ ] 13. Frontend Home screen implementation
-  - [ ] 13.1 Implement HomeScreen component
+- [x] 13. Frontend Home screen implementation
+  - [x] 13.1 Implement HomeScreen component
     - Display current dare text prominently
     - Display current streak count with StreakDisplay component
     - Display active mode with visual indicator
@@ -261,49 +261,49 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Handle loading states while fetching dare
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8_
   
-  - [ ] 13.2 Implement spin functionality in HomeScreen
+  - [x] 13.2 Implement spin functionality in HomeScreen
     - Call DareService.spinForNewDare when spin button clicked
     - Display spinning animation/loading state
     - Update currentDare with new dare
     - Handle errors with user-friendly messages
     - _Requirements: 4.1, 4.2, 4.6_
   
-  - [ ] 13.3 Implement completion functionality in HomeScreen
+  - [x] 13.3 Implement completion functionality in HomeScreen
     - Call DareService.completeDare when completion button clicked
     - Display loading state during completion
     - Show celebration/confirmation on success
     - Update streak count in UI
     - _Requirements: 5.1, 5.7_
 
-- [ ] 14. Frontend shared components
-  - [ ] 14.1 Create Button component with variants
+- [x] 14. Frontend shared components
+  - [x] 14.1 Create Button component with variants
     - Implement primary, secondary, tertiary variants
     - Add loading state with spinner
     - Ensure touch targets are minimum 44x44px
     - Apply mode-aware styling based on active mode
     - _Requirements: 19.3_
   
-  - [ ] 14.2 Create StreakDisplay component
+  - [x] 14.2 Create StreakDisplay component
     - Display streak count prominently
     - Add visual celebration for milestone streaks (7, 30, 100 days)
     - Animate updates when streak increments
     - _Requirements: 5.6, 7.3_
   
-  - [ ] 14.3 Create ModeSelector component
+  - [x] 14.3 Create ModeSelector component
     - Display three mode options: Chill, Chaos, Wholesome
     - Show visual indication of active mode
     - Call PATCH /api/users/preferences when mode changes
     - Trigger dare reassignment after mode switch
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
   
-  - [ ] 14.4 Create LoadingSpinner and ErrorMessage components
+  - [x] 14.4 Create LoadingSpinner and ErrorMessage components
     - Implement loading spinner with mode-aware theming
     - Create error message component with retry action support
     - Apply mode-aware personality to error messages
     - _Requirements: 16.1, 16.3, 16.4, 18.1, 18.2_
 
-- [ ] 15. Frontend Challenge Detail screen
-  - [ ] 15.1 Implement ChallengeDetailScreen component
+- [x] 15. Frontend Challenge Detail screen
+  - [x] 15.1 Implement ChallengeDetailScreen component
     - Display full dare text and detail_text
     - Show completion button
     - Maintain mode personality in presentation
@@ -316,7 +316,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 23: Completion transitions to completed state**
     - **Validates: Requirements 9.1, 9.2, 9.4_
 
-- [ ] 16. Frontend Profile screen
+- [-] 16. Frontend Profile screen
   - [ ] 16.1 Implement ProfileScreen component
     - Display current streak, longest streak, total completions
     - Fetch and display dare history with completion dates
@@ -324,7 +324,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Provide back navigation to Home
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
 
-- [ ] 17. Frontend Settings screen
+- [~] 17. Frontend Settings screen
   - [ ] 17.1 Implement SettingsScreen component
     - Display notification preferences toggle
     - Show account information (email)
@@ -333,7 +333,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Provide back navigation to Home
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
 
-- [ ] 18. Frontend dark mode and theming
+- [~] 18. Frontend dark mode and theming
   - [ ] 18.1 Implement theme detection and application
     - Detect system dark mode preference using matchMedia
     - Apply dark mode as default color scheme
@@ -347,7 +347,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 28: Consistent theme across screens**
     - **Validates: Requirements 12.2, 12.3, 12.4, 12.5_
 
-- [ ] 19. Frontend notification service
+- [~] 19. Frontend notification service
   - [ ] 19.1 Create NotificationService for push notifications
     - Implement requestPermission to show browser prompt
     - Implement subscribe to register push subscription with backend
@@ -361,7 +361,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 32: Completion triggers congratulatory notification**
     - **Validates: Requirements 13.1, 13.3, 13.5_
 
-- [ ] 20. Frontend social sharing
+- [~] 20. Frontend social sharing
   - [ ] 20.1 Implement share functionality
     - Add share button on completion screen
     - Generate shareable content with dare text and streak

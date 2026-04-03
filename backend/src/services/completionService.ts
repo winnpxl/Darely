@@ -12,7 +12,7 @@ function getCurrentDate(): string {
 export async function completeDare(
   userId: string,
   dareId: string
-): Promise<{ success: boolean; streak: number; dareLog: DareLog }> {
+): Promise<{ success: boolean; streak: number; longestStreak: number; dareLog: DareLog }> {
   const today = getCurrentDate()
 
   // Check if dare log exists for today
@@ -50,6 +50,13 @@ export async function completeDare(
   // Update user streak
   const newStreak = await updateStreak(userId)
 
+  // Get updated user data to retrieve longest streak
+  const userResult = await query(
+    'SELECT longest_streak FROM users WHERE id = $1',
+    [userId]
+  )
+  const longestStreak = (userResult.rows[0] as any).longest_streak
+
   // Get updated dare log
   const updatedLogResult = await query(
     `SELECT id, user_id, dare_id, assigned_date, completed_at, was_completed, mode_at_completion, created_at
@@ -63,6 +70,7 @@ export async function completeDare(
   return {
     success: true,
     streak: newStreak,
+    longestStreak,
     dareLog: {
       id: updatedLog.id,
       userId: updatedLog.user_id,

@@ -12,7 +12,7 @@ interface DareState {
   // Actions
   fetchTodaysDare: () => Promise<void>;
   spin: () => Promise<void>;
-  complete: (dareId: string) => Promise<{ streak: number }>;
+  complete: (dareId: string) => Promise<{ streak: number; longestStreak: number }>;
   setDare: (dare: Dare) => void;
   clearError: () => void;
 }
@@ -55,7 +55,7 @@ export const useDareStore = create<DareState>((set) => ({
     try {
       const result = await dareService.completeDare(dareId);
       set({ isCompleting: false });
-      return { streak: result.streak };
+      return { streak: result.streak, longestStreak: result.longestStreak };
     } catch (error) {
       set({ 
         error: error instanceof Error ? error.message : 'Failed to complete dare',
