@@ -316,15 +316,15 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 23: Completion transitions to completed state**
     - **Validates: Requirements 9.1, 9.2, 9.4_
 
-- [-] 16. Frontend Profile screen
-  - [ ] 16.1 Implement ProfileScreen component
+- [x] 16. Frontend Profile screen
+  - [x] 16.1 Implement ProfileScreen component
     - Display current streak, longest streak, total completions
     - Fetch and display dare history with completion dates
     - Implement pagination for history (load more button)
     - Provide back navigation to Home
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
 
-- [~] 17. Frontend Settings screen
+- [ ] 17. Frontend Settings screen
   - [ ] 17.1 Implement SettingsScreen component
     - Display notification preferences toggle
     - Show account information (email)

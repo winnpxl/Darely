@@ -285,14 +285,15 @@ describe('ProfileScreen', () => {
 
       renderProfileScreen();
       
-      expect(screen.getByTestId('loading-spinner')).toBeInTheDocument();
+      // Check for loading state by looking for the LoadingSpinner component
+      expect(screen.getByRole('status')).toBeInTheDocument();
     });
 
     it('should hide loading spinner after data loads', async () => {
       renderProfileScreen();
       
       await waitFor(() => {
-        expect(screen.queryByTestId('loading-spinner')).not.toBeInTheDocument();
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
       });
     });
   });
@@ -326,7 +327,7 @@ describe('ProfileScreen', () => {
         expect(screen.getByText('Network error')).toBeInTheDocument();
       });
 
-      const retryButton = screen.getByText('Retry');
+      const retryButton = screen.getByText('Try Again');
       await user.click(retryButton);
 
       await waitFor(() => {
@@ -337,15 +338,18 @@ describe('ProfileScreen', () => {
     it('should display error when load more fails', async () => {
       const user = userEvent.setup();
       
+      // First call succeeds with 2 items out of 15 total
       vi.mocked(dareService.getDareHistory)
         .mockResolvedValueOnce({
           history: mockHistory,
           total: 15
         })
+        // Second call (load more) fails
         .mockRejectedValueOnce(new Error('Failed to load more'));
 
       renderProfileScreen();
       
+      // Wait for initial load to complete and load more button to appear
       await waitFor(() => {
         expect(screen.getByText('Load More (2 of 15)')).toBeInTheDocument();
       });
@@ -353,6 +357,7 @@ describe('ProfileScreen', () => {
       const loadMoreButton = screen.getByText('Load More (2 of 15)');
       await user.click(loadMoreButton);
 
+      // Wait for error message to appear
       await waitFor(() => {
         expect(screen.getByText('Failed to load more')).toBeInTheDocument();
       });
