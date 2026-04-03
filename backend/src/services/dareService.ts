@@ -25,7 +25,7 @@ async function checkExistingDare(
     return null
   }
 
-  const row = result.rows[0]
+  const row = result.rows[0] as any
   return {
     id: row.id,
     text: row.text,
@@ -62,7 +62,7 @@ async function selectRandomDare(
     throw new NotFoundError(`No dares available for mode: ${mode}`)
   }
 
-  const row = result.rows[0]
+  const row = result.rows[0] as any
   return {
     id: row.id,
     text: row.text,
@@ -127,7 +127,7 @@ export async function getTodaysDare(
     throw new NotFoundError('User not found')
   }
 
-  const mode = userResult.rows[0].current_mode as Mode
+  const mode = (userResult.rows[0] as any).current_mode as Mode
 
   // Select random dare for user's mode
   const dare = await selectRandomDare(mode)
@@ -160,7 +160,7 @@ export async function spinForNewDare(
       throw new NotFoundError('User not found')
     }
 
-    userMode = userResult.rows[0].current_mode as Mode
+    userMode = (userResult.rows[0] as any).current_mode as Mode
   }
 
   // Get current dare for today (if exists)

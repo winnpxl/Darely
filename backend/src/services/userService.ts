@@ -20,7 +20,7 @@ export async function getUserProfile(userId: string): Promise<{
     throw new NotFoundError('User not found')
   }
 
-  const row = userResult.rows[0]
+  const row = userResult.rows[0] as any
 
   const user: Omit<User, 'passwordHash'> = {
     id: row.id,
@@ -68,7 +68,7 @@ export async function getUserHistory(
     'SELECT COUNT(*) FROM dare_logs WHERE user_id = $1 AND was_completed = 1',
     [userId]
   )
-  const total = parseInt(countResult.rows[0].count)
+  const total = parseInt((countResult.rows[0] as any).count)
 
   // Get history with pagination
   const historyResult = await query(
@@ -82,7 +82,7 @@ export async function getUserHistory(
     [userId, limit, offset]
   )
 
-  const history = historyResult.rows.map((row) => ({
+  const history = historyResult.rows.map((row: any) => ({
     id: row.id,
     dareId: row.dare_id,
     dareText: row.text,
@@ -147,7 +147,7 @@ export async function updateUserPreferences(
     throw new NotFoundError('User not found')
   }
 
-  const row = result.rows[0]
+  const row = result.rows[0] as any
 
   return {
     id: row.id,

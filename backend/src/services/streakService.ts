@@ -31,7 +31,7 @@ export async function calculateStreak(
       'SELECT current_streak FROM users WHERE id = $1',
       [userId]
     )
-    return userResult.rows[0].current_streak + 1
+    return (userResult.rows[0] as any).current_streak + 1
   }
 
   // If last active was today, no change (already completed today)
@@ -40,7 +40,7 @@ export async function calculateStreak(
       'SELECT current_streak FROM users WHERE id = $1',
       [userId]
     )
-    return userResult.rows[0].current_streak
+    return (userResult.rows[0] as any).current_streak
   }
 
   // If last active was before yesterday, reset to 1
@@ -61,7 +61,7 @@ export async function updateStreak(userId: string): Promise<number> {
     throw new Error('User not found')
   }
 
-  const user = userResult.rows[0]
+  const user = userResult.rows[0] as any
   const lastActiveDate = user.last_active_date
 
   // Calculate new streak

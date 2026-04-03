@@ -27,7 +27,7 @@ export async function completeDare(
     throw new NotFoundError('No dare assigned for today')
   }
 
-  const log = logResult.rows[0]
+  const log = logResult.rows[0] as any
 
   // Check if dare ID matches
   if (log.dare_id !== dareId) {
@@ -58,7 +58,7 @@ export async function completeDare(
     [log.id]
   )
 
-  const updatedLog = updatedLogResult.rows[0]
+  const updatedLog = updatedLogResult.rows[0] as any
 
   return {
     success: true,

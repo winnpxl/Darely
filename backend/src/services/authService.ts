@@ -78,7 +78,7 @@ export async function signUp(
   // Generate JWT token
   const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
     expiresIn: JWT_EXPIRES_IN,
-  })
+  } as jwt.SignOptions)
 
   // Calculate expiration date
   const expiresAt = new Date()
@@ -148,7 +148,7 @@ export async function signIn(
   // Generate JWT token
   const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
     expiresIn: JWT_EXPIRES_IN,
-  })
+  } as jwt.SignOptions)
 
   // Calculate expiration date
   const expiresAt = new Date()
