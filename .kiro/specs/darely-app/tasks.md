@@ -324,8 +324,8 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Provide back navigation to Home
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
 
-- [ ] 17. Frontend Settings screen
-  - [ ] 17.1 Implement SettingsScreen component
+- [x] 17. Frontend Settings screen
+  - [x] 17.1 Implement SettingsScreen component
     - Display notification preferences toggle
     - Show account information (email)
     - Provide sign-out button that calls AuthService.signOut

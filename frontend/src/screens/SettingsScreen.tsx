@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
+import { ModeSelector } from '../components/ModeSelector';
+import { Button } from '../components/Button';
+import { LoadingSpinner } from '../components/LoadingSpinner';
+import { ErrorMessage } from '../components/ErrorMessage';
+import { ThemeToggle } from '../components/ThemeToggle';
+import type { Mode } from '../types';
 
 const API_BASE = '/api';
 
@@ -10,6 +16,65 @@ export const SettingsScreen: React.FC = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const handleModeChange = async (newMode: Mode) => {
+    if (!user) return;
+
+    setIsUpdating(true);
+    setError(null);
+    setSuccessMessage(null);
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/users/preferences`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          mode: newMode,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update mode');
+      }
+
+      const data = await response.json();
+      setUser(data);
+      setSuccessMessage(`Mode changed to ${newMode}!`);
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update mode');
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+    if (!user) return;
+
+    setIsUpdating(true);
+    setError(null);
+    setSuccessMessage(null);
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/users/preferences`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          notificationsEnabled: !user.notificationsEnabled,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update preferences');
+      }
 
   const handleNotificationToggle = async () => {
     if (!user) return;
@@ -37,8 +102,8 @@ export const SettingsScreen: React.FC = () => {
       }
 
       const data = await response.json();
-      setUser(data.user);
-      setSuccessMessage('Preferences updated successfully');
+      setUser(data);
+      setSuccessMessage('Notification preferences updated!');
       setTimeout(() => setSuccessMessage(null), 3000);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update preferences');
@@ -63,10 +128,7 @@ export const SettingsScreen: React.FC = () => {
   if (!user) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">Loading...</p>
-        </div>
+        <LoadingSpinner />
       </div>
     );
   }
@@ -98,8 +160,12 @@ export const SettingsScreen: React.FC = () => {
 
         {/* Error message */}
         {error && (
-          <div className="mb-6 p-4 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 rounded-lg">
-            <p className="text-red-800 dark:text-red-200 text-center">{error}</p>
+          <div className="mb-6">
+            <ErrorMessage 
+              message={error} 
+              mode={user.currentMode}
+              onRetry={() => setError(null)}
+            />
           </div>
         )}
 
@@ -128,14 +194,29 @@ export const SettingsScreen: React.FC = () => {
           </div>
         </div>
 
-        {/* Preferences Section */}
+        {/* Mode Selection Section */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            Dare Mode
+          </h2>
+          <ModeSelector
+            currentMode={user.currentMode}
+            onModeChange={handleModeChange}
+            disabled={isUpdating}
+          />
+        </div>
+
+        {/* Preferences Section */}
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-6">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">
             Preferences
           </h2>
-          <div className="space-y-4">
+          <div className="space-y-6">
+            {/* Theme Toggle */}
+            <ThemeToggle />
+            
             {/* Notification Toggle */}
-            <div className="flex items-center justify-between py-3">
+            <div className="flex items-center justify-between py-3 border-t border-gray-200 dark:border-gray-700 pt-6">
               <div className="flex-1">
                 <h3 className="text-gray-900 dark:text-white font-medium mb-1">
                   Daily Notifications
@@ -171,12 +252,14 @@ export const SettingsScreen: React.FC = () => {
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Actions
           </h2>
-          <button
+          <Button
             onClick={handleSignOut}
-            className="w-full min-h-[44px] px-6 py-3 rounded-lg bg-red-600 dark:bg-red-500 text-white font-medium hover:bg-red-700 dark:hover:bg-red-600 transition-colors"
+            variant="primary"
+            mode={user.currentMode}
+            className="w-full bg-red-600 dark:bg-red-500 hover:bg-red-700 dark:hover:bg-red-600 focus:ring-red-500"
           >
             Sign Out
-          </button>
+          </Button>
         </div>
       </div>
     </div>
