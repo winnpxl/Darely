@@ -481,8 +481,8 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 54: Typography scales responsively**
     - **Validates: Requirements 19.2, 19.3, 19.4_
 
-- [-] 27. Performance optimization
-  - [-] 27.1 Optimize frontend performance
+- [x] 27. Performance optimization
+  - [x] 27.1 Optimize frontend performance
     - Implement code splitting for routes
     - Lazy load components not needed for initial render
     - Optimize images and assets
@@ -495,15 +495,15 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 56: Loading indicators removed on completion**
     - **Validates: Requirements 20.1, 20.3, 20.4_
 
-- [ ] 28. Data persistence and synchronization testing
+- [x] 28. Data persistence and synchronization testing
   - [ ]* 28.1 Write property tests for data persistence
     - **Property 49: Data persistence round-trip**
     - **Property 50: Failed sync triggers retry**
     - **Property 51: Data consistency after sync**
     - **Validates: Requirements 17.1, 17.2, 17.3, 17.4, 17.6, 17.7_
 
-- [ ] 29. Integration and end-to-end wiring
-  - [ ] 29.1 Wire all components together
+- [x] 29. Integration and end-to-end wiring
+  - [x] 29.1 Wire all components together
     - Connect all screens with proper navigation
     - Ensure state flows correctly between components
     - Verify authentication guards work on all protected routes
@@ -518,7 +518,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Test: Offline completion → Reconnect → Sync → Verify backend
     - _Requirements: All_
 
-- [ ] 30. Final checkpoint and deployment preparation
+- [x] 30. Final checkpoint and deployment preparation
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

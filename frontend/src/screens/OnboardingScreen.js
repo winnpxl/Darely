@@ -1,6 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { notificationService } from '../services/notificationService';
 export const OnboardingScreen = () => {
     const [currentScreen, setCurrentScreen] = useState(0);
     const navigate = useNavigate();
@@ -38,9 +39,19 @@ export const OnboardingScreen = () => {
         navigate('/');
     };
     const handleComplete = async () => {
-        // Request notification permission
-        if ('Notification' in window && Notification.permission === 'default') {
-            await Notification.requestPermission();
+        // Request notification permission and subscribe if granted
+        if (notificationService.isSupported()) {
+            try {
+                const permission = await notificationService.requestPermission();
+                if (permission === 'granted') {
+                    // Subscribe to push notifications
+                    await notificationService.subscribe();
+                }
+            }
+            catch (error) {
+                console.error('Error setting up notifications:', error);
+                // Continue to app even if notifications fail
+            }
         }
         navigate('/');
     };

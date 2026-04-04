@@ -63,12 +63,12 @@ app.listen(PORT, () => {
 // Graceful shutdown
 process.on('SIGTERM', async () => {
   console.log('SIGTERM received, closing server...')
-  await pool.end()
+  // SQLite doesn't need explicit connection closing like PostgreSQL
   process.exit(0)
 })
 
 process.on('SIGINT', async () => {
   console.log('SIGINT received, closing server...')
-  await pool.end()
+  // SQLite doesn't need explicit connection closing like PostgreSQL
   process.exit(0)
 })

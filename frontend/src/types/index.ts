@@ -46,10 +46,9 @@ export interface CompletionResponse {
 }
 
 export interface CompletionResult {
-  success: boolean;
   streak: number;
   longestStreak: number;
-  dareLog: DareLog;
+  message?: string; // For offline completion messages
 }
 
 export interface UserStats {

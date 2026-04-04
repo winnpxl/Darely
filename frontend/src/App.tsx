@@ -1,18 +1,21 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, Suspense, lazy } from 'react';
 import { useAuthStore } from './stores/authStore';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { UpdateNotification } from './components/UpdateNotification';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { LoadingSpinner } from './components/LoadingSpinner';
 import { storageService } from './services/storageService';
-import { HomeScreen } from './screens/HomeScreen';
-import { SignInScreen } from './screens/SignInScreen';
-import { SignUpScreen } from './screens/SignUpScreen';
-import { OnboardingScreen } from './screens/OnboardingScreen';
-import { ProfileScreen } from './screens/ProfileScreen';
-import { SettingsScreen } from './screens/SettingsScreen';
-import { ChallengeDetailScreen } from './screens/ChallengeDetailScreen';
+
+// Lazy load screens for code splitting
+const HomeScreen = lazy(() => import('./screens/HomeScreen').then(module => ({ default: module.HomeScreen })));
+const SignInScreen = lazy(() => import('./screens/SignInScreen').then(module => ({ default: module.SignInScreen })));
+const SignUpScreen = lazy(() => import('./screens/SignUpScreen').then(module => ({ default: module.SignUpScreen })));
+const OnboardingScreen = lazy(() => import('./screens/OnboardingScreen').then(module => ({ default: module.OnboardingScreen })));
+const ProfileScreen = lazy(() => import('./screens/ProfileScreen').then(module => ({ default: module.ProfileScreen })));
+const SettingsScreen = lazy(() => import('./screens/SettingsScreen').then(module => ({ default: module.SettingsScreen })));
+const ChallengeDetailScreen = lazy(() => import('./screens/ChallengeDetailScreen').then(module => ({ default: module.ChallengeDetailScreen })));
 
 function App() {
   const { isAuthenticated, verifyAuth } = useAuthStore();
@@ -28,7 +31,12 @@ function App() {
     <ErrorBoundary>
       <ThemeProvider>
         <BrowserRouter>
-          <Routes>
+          <Suspense fallback={
+            <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+              <LoadingSpinner size="large" />
+            </div>
+          }>
+            <Routes>
           {/* Public routes */}
           <Route 
             path="/signin" 
@@ -85,9 +93,10 @@ function App() {
             }
           />
 
-          {/* Catch all */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            {/* Catch all */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          </Suspense>
         
         {/* PWA Update Notification */}
         <UpdateNotification />

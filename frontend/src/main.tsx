@@ -3,6 +3,13 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 import { swService } from './services/swService';
+import { performanceMonitor, preloadCriticalResources } from './utils/performance';
+
+// Initialize performance monitoring
+performanceMonitor.init();
+
+// Preload critical resources
+preloadCriticalResources();
 
 // Register service worker
 if (import.meta.env.PROD) {

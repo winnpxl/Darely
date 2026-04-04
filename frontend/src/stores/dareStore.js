@@ -1,11 +1,14 @@
 import { create } from 'zustand';
 import { dareService } from '../services/dareService';
-export const useDareStore = create((set) => ({
+import { errorService } from '../services/errorService';
+export const useDareStore = create((set, get) => ({
     currentDare: null,
     isLoading: false,
     isSpinning: false,
     isCompleting: false,
     error: null,
+    isOffline: false,
+    hasPendingSync: false,
     fetchTodaysDare: async () => {
         set({ isLoading: true, error: null });
         try {
@@ -13,8 +16,9 @@ export const useDareStore = create((set) => ({
             set({ currentDare: dare, isLoading: false });
         }
         catch (error) {
+            const appError = errorService.createError(error, { component: 'DareStore', action: 'fetchTodaysDare' });
             set({
-                error: error instanceof Error ? error.message : 'Failed to fetch dare',
+                error: appError,
                 isLoading: false
             });
         }
@@ -26,8 +30,9 @@ export const useDareStore = create((set) => ({
             set({ currentDare: dare, isSpinning: false });
         }
         catch (error) {
+            const appError = errorService.createError(error, { component: 'DareStore', action: 'spin' });
             set({
-                error: error instanceof Error ? error.message : 'Failed to spin for new dare',
+                error: appError,
                 isSpinning: false
             });
         }
@@ -36,15 +41,21 @@ export const useDareStore = create((set) => ({
         set({ isCompleting: true, error: null });
         try {
             const result = await dareService.completeDare(dareId);
-            set({ isCompleting: false });
-            return { streak: result.streak };
+            // Check if this was an offline completion
+            const isOfflineCompletion = !navigator.onLine || result.message?.includes('queued');
+            set({
+                isCompleting: false,
+                hasPendingSync: isOfflineCompletion || get().hasPendingSync
+            });
+            return { streak: result.streak, longestStreak: result.longestStreak };
         }
         catch (error) {
+            const appError = errorService.createError(error, { component: 'DareStore', action: 'complete' });
             set({
-                error: error instanceof Error ? error.message : 'Failed to complete dare',
+                error: appError,
                 isCompleting: false
             });
-            throw error;
+            throw appError;
         }
     },
     setDare: (dare) => {
@@ -52,5 +63,36 @@ export const useDareStore = create((set) => ({
     },
     clearError: () => {
         set({ error: null });
+    },
+    setOfflineStatus: (isOffline) => {
+        set({ isOffline });
+        // If we just came back online and have pending sync, trigger sync
+        if (!isOffline && get().hasPendingSync) {
+            get().syncPendingOperations();
+        }
+    },
+    syncPendingOperations: async () => {
+        try {
+            const result = await dareService.syncPendingOperations();
+            if (result.failed > 0) {
+                // Some operations failed, revert optimistic updates
+                await dareService.revertOptimisticCompletion();
+                const appError = errorService.createError('Some changes could not be synced. Please try again.', { component: 'DareStore', action: 'syncPendingOperations' });
+                set({
+                    error: appError,
+                    hasPendingSync: true
+                });
+            }
+            else {
+                set({ hasPendingSync: false });
+            }
+        }
+        catch (error) {
+            const appError = errorService.createError(error, { component: 'DareStore', action: 'syncPendingOperations' });
+            set({
+                error: appError,
+                hasPendingSync: true
+            });
+        }
     }
 }));

@@ -1,7 +1,7 @@
 import { Router, Response, NextFunction } from 'express'
 import { notificationService } from '../services/notificationService.js'
 import { authenticate, AuthenticatedRequest } from '../middleware/auth.js'
-import { db } from '../db/index.js'
+import { db } from '../db/sqlite.js'
 
 const router = Router()
 

@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import webpush from 'web-push';
-import { db } from '../db/index.js';
+import { db } from '../db/sqlite.js';
 
 interface NotificationPayload {
   title: string;
