@@ -7,3 +7,5 @@ export { ErrorMessage } from './ErrorMessage';
 export { ThemeToggle } from './ThemeToggle';
 export { ShareButton } from './ShareButton';
 export { ProtectedRoute } from './ProtectedRoute';
+export { OfflineIndicator, OfflineToast } from './OfflineIndicator';
+export { ErrorBoundary } from './ErrorBoundary';

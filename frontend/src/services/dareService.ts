@@ -1,5 +1,6 @@
 import type { Dare, DareLog, CompletionResult } from '../types';
 import { storageService } from './storageService';
+import { errorService } from './errorService';
 
 const API_BASE = '/api';
 
@@ -13,31 +14,38 @@ class DareService {
   }
 
   async getTodaysDare(): Promise<{ dare: Dare; isNew: boolean }> {
-    const response = await fetch(`${API_BASE}/dares/today`, {
-      headers: this.getAuthHeaders()
-    });
+    try {
+      const response = await fetch(`${API_BASE}/dares/today`, {
+        headers: this.getAuthHeaders()
+      });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Failed to fetch today\'s dare');
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ error: 'Failed to fetch today\'s dare' }));
+        throw errorService.createError(response, { action: 'getTodaysDare' });
+      }
+
+      return response.json();
+    } catch (error) {
+      throw errorService.createError(error, { action: 'getTodaysDare' });
     }
-
-    return response.json();
   }
 
   async spinForNewDare(): Promise<Dare> {
-    const response = await fetch(`${API_BASE}/dares/spin`, {
-      method: 'POST',
-      headers: this.getAuthHeaders()
-    });
+    try {
+      const response = await fetch(`${API_BASE}/dares/spin`, {
+        method: 'POST',
+        headers: this.getAuthHeaders()
+      });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Failed to spin for new dare');
+      if (!response.ok) {
+        throw errorService.createError(response, { action: 'spinForNewDare' });
+      }
+
+      const data = await response.json();
+      return data.dare;
+    } catch (error) {
+      throw errorService.createError(error, { action: 'spinForNewDare' });
     }
-
-    const data = await response.json();
-    return data.dare;
   }
 
   async completeDare(dareId: string): Promise<CompletionResult> {
@@ -69,8 +77,7 @@ class DareService {
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to complete dare');
+        throw errorService.createError(response, { action: 'completeDare' });
       }
 
       const result = await response.json();
@@ -85,24 +92,68 @@ class DareService {
       if (navigator.onLine) {
         await storageService.queueOperation('completion', { dareId });
       }
-      throw error;
+      throw errorService.createError(error, { action: 'completeDare' });
     }
   }
 
   async getDareHistory(limit: number = 20, offset: number = 0): Promise<{ history: DareLog[]; total: number }> {
-    const response = await fetch(
-      `${API_BASE}/users/history?limit=${limit}&offset=${offset}`,
-      {
-        headers: this.getAuthHeaders()
-      }
-    );
+    try {
+      const response = await fetch(
+        `${API_BASE}/users/history?limit=${limit}&offset=${offset}`,
+        {
+          headers: this.getAuthHeaders()
+        }
+      );
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Failed to fetch dare history');
+      if (!response.ok) {
+        throw errorService.createError(response, { action: 'getDareHistory' });
+      }
+
+      return response.json();
+    } catch (error) {
+      throw errorService.createError(error, { action: 'getDareHistory' });
+    }
+  }
+
+  /**
+   * Check if there's a pending completion that needs to be synced
+   */
+  async hasPendingCompletion(): Promise<boolean> {
+    const pending = await storageService.getFromCache('pendingCompletion');
+    return !!pending;
+  }
+
+  /**
+   * Get the current cached streak (for offline display)
+   */
+  async getCachedStreak(): Promise<number> {
+    return await storageService.getFromCache<number>('currentStreak') || 0;
+  }
+
+  /**
+   * Sync pending operations with the server
+   */
+  async syncPendingOperations(): Promise<{ success: number; failed: number }> {
+    if (!navigator.onLine) {
+      return { success: 0, failed: 0 };
     }
 
-    return response.json();
+    return await storageService.syncWithServer();
+  }
+
+  /**
+   * Revert optimistic completion if sync fails
+   */
+  async revertOptimisticCompletion(): Promise<void> {
+    const pending = await storageService.getFromCache('pendingCompletion');
+    if (pending) {
+      // Revert the streak back
+      const currentStreak = await storageService.getFromCache<number>('currentStreak') || 0;
+      if (currentStreak > 0) {
+        await storageService.saveToCache('currentStreak', currentStreak - 1);
+      }
+      await storageService.removeFromCache('pendingCompletion');
+    }
   }
 }
 

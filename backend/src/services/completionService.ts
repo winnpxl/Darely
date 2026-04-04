@@ -1,5 +1,6 @@
 import { query } from '../db/index.js'
 import { updateStreak } from './streakService.js'
+import { notificationService } from './notificationService.js'
 import { DareLog } from '../types/index.js'
 import { NotFoundError, ValidationError } from '../middleware/errorHandler.js'
 
@@ -66,6 +67,18 @@ export async function completeDare(
   )
 
   const updatedLog = updatedLogResult.rows[0] as any
+
+  // Get user mode for notification
+  const userModeResult = await query(
+    'SELECT current_mode FROM users WHERE id = $1',
+    [userId]
+  )
+  const userMode = (userModeResult.rows[0] as any).current_mode
+
+  // Send completion notification (async, don't wait)
+  notificationService.sendCompletionNotification(userId, newStreak, userMode).catch(error => {
+    console.error('Failed to send completion notification:', error)
+  })
 
   return {
     success: true,

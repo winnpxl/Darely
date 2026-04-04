@@ -4,6 +4,8 @@ import { useAuthStore } from './stores/authStore';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { UpdateNotification } from './components/UpdateNotification';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { storageService } from './services/storageService';
 import { HomeScreen } from './screens/HomeScreen';
 import { SignInScreen } from './screens/SignInScreen';
 import { SignUpScreen } from './screens/SignUpScreen';
@@ -16,13 +18,17 @@ function App() {
   const { isAuthenticated, verifyAuth } = useAuthStore();
 
   useEffect(() => {
+    // Initialize storage service
+    storageService.init().catch(console.error);
+    
     verifyAuth();
   }, [verifyAuth]);
 
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <Routes>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <BrowserRouter>
+          <Routes>
           {/* Public routes */}
           <Route 
             path="/signin" 
@@ -87,6 +93,7 @@ function App() {
         <UpdateNotification />
       </BrowserRouter>
     </ThemeProvider>
+    </ErrorBoundary>
   );
 }
 

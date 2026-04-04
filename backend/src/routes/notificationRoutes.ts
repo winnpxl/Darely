@@ -1,6 +1,7 @@
 import { Router, Response, NextFunction } from 'express'
-import * as notificationService from '../services/notificationService.js'
+import { notificationService } from '../services/notificationService.js'
 import { authenticate, AuthenticatedRequest } from '../middleware/auth.js'
+import { db } from '../db/index.js'
 
 const router = Router()
 
@@ -22,11 +23,20 @@ router.post(
         return res.status(400).json({ error: 'Invalid subscription data' })
       }
 
-      const result = await notificationService.subscribeToPush(
+      // Store subscription in database
+      const stmt = db.prepare(`
+        INSERT OR REPLACE INTO push_subscriptions (user_id, endpoint, p256dh_key, auth_key)
+        VALUES (?, ?, ?, ?)
+      `)
+      
+      stmt.run(
         req.userId,
-        subscription
+        subscription.endpoint,
+        subscription.keys.p256dh,
+        subscription.keys.auth
       )
-      res.json(result)
+
+      res.json({ success: true, message: 'Subscription saved' })
     } catch (error) {
       next(error)
     }
@@ -42,8 +52,28 @@ router.delete(
         return res.status(401).json({ error: 'Unauthorized' })
       }
 
-      const result = await notificationService.unsubscribeFromPush(req.userId)
-      res.json(result)
+      // Remove all subscriptions for user
+      const stmt = db.prepare('DELETE FROM push_subscriptions WHERE user_id = ?')
+      stmt.run(req.userId)
+
+      res.json({ success: true, message: 'Unsubscribed from notifications' })
+    } catch (error) {
+      next(error)
+    }
+  }
+)
+
+// POST /api/notifications/test (for development/testing)
+router.post(
+  '/test',
+  async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      if (!req.userId) {
+        return res.status(401).json({ error: 'Unauthorized' })
+      }
+
+      await notificationService.sendTestNotification(req.userId)
+      res.json({ success: true, message: 'Test notification sent' })
     } catch (error) {
       next(error)
     }

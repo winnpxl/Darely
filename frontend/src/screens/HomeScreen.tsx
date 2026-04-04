@@ -3,10 +3,26 @@ import { Link } from 'react-router-dom';
 import { useDareStore } from '../stores/dareStore';
 import { useAuthStore } from '../stores/authStore';
 import { ShareButton } from '../components/ShareButton';
+import { OfflineIndicator, OfflineToast } from '../components/OfflineIndicator';
+import { useNetworkStatus } from '../hooks/useNetworkStatus';
 
 export const HomeScreen: React.FC = () => {
-  const { currentDare, isLoading, isSpinning, isCompleting, error, fetchTodaysDare, spin, complete } = useDareStore();
+  const { 
+    currentDare, 
+    isLoading, 
+    isSpinning, 
+    isCompleting, 
+    error, 
+    isOffline, 
+    hasPendingSync,
+    fetchTodaysDare, 
+    spin, 
+    complete,
+    setOfflineStatus,
+    syncPendingOperations
+  } = useDareStore();
   const { user, setUser } = useAuthStore();
+  const { isOnline, testConnectivity } = useNetworkStatus();
   const [showCelebration, setShowCelebration] = useState(false);
   const [newStreak, setNewStreak] = useState(0);
   const [spinAnimation, setSpinAnimation] = useState(false);
@@ -14,6 +30,11 @@ export const HomeScreen: React.FC = () => {
   useEffect(() => {
     fetchTodaysDare();
   }, [fetchTodaysDare]);
+
+  // Sync offline status with network service
+  useEffect(() => {
+    setOfflineStatus(!isOnline);
+  }, [isOnline, setOfflineStatus]);
 
   const handleSpin = async () => {
     try {
@@ -66,7 +87,7 @@ export const HomeScreen: React.FC = () => {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
         <div className="text-center max-w-md">
           <div className="text-4xl mb-4">😕</div>
-          <p className="text-gray-900 dark:text-white mb-4">{error}</p>
+          <p className="text-gray-900 dark:text-white mb-4">{error.userMessage}</p>
           <button
             onClick={() => fetchTodaysDare()}
             className="min-h-[44px] px-6 py-3 rounded-lg bg-blue-600 dark:bg-blue-500 text-white font-medium hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors"
@@ -83,7 +104,18 @@ export const HomeScreen: React.FC = () => {
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white">Darely</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-xl font-bold text-gray-900 dark:text-white">Darely</h1>
+            <OfflineIndicator />
+            {hasPendingSync && isOnline && (
+              <button
+                onClick={syncPendingOperations}
+                className="px-2 py-1 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded-full hover:bg-yellow-200 dark:hover:bg-yellow-900/50 transition-colors"
+              >
+                Sync pending
+              </button>
+            )}
+          </div>
           <div className="flex gap-2">
             <Link
               to="/profile"
@@ -159,10 +191,13 @@ export const HomeScreen: React.FC = () => {
                 {isCompleting ? (
                   <span className="flex items-center justify-center gap-2">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                    Completing...
+                    {isOffline ? 'Queuing...' : 'Completing...'}
                   </span>
                 ) : (
-                  '✓ Mark Complete'
+                  <span className="flex items-center justify-center gap-2">
+                    ✓ Mark Complete
+                    {isOffline && <span className="text-xs opacity-75">(offline)</span>}
+                  </span>
                 )}
               </button>
             </div>
@@ -228,6 +263,9 @@ export const HomeScreen: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Offline toast */}
+      <OfflineToast onRetry={testConnectivity} />
     </div>
   );
 };

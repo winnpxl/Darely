@@ -4,6 +4,7 @@ import dotenv from 'dotenv'
 import { errorHandler } from './middleware/errorHandler.js'
 import { logger } from './middleware/logger.js'
 import { pool } from './db/index.js'
+import { notificationService } from './services/notificationService.js'
 
 // Load environment variables
 dotenv.config()
@@ -26,6 +27,15 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
 })
 
+// Ping endpoint for connectivity testing
+app.head('/api/ping', (_req, res) => {
+  res.status(200).end()
+})
+
+app.get('/api/ping', (_req, res) => {
+  res.json({ pong: true, timestamp: new Date().toISOString() })
+})
+
 // API routes
 import authRoutes from './routes/authRoutes.js'
 import dareRoutes from './routes/dareRoutes.js'
@@ -44,6 +54,10 @@ app.use(errorHandler)
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
   console.log(`Environment: ${process.env.NODE_ENV || 'development'}`)
+  
+  // Initialize and start notification service
+  notificationService.init()
+  notificationService.startScheduler()
 })
 
 // Graceful shutdown

@@ -165,7 +165,7 @@ class StorageService {
     }
 
     const operation: QueuedOperation = {
-      id: `${type}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      id: `${type}_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`,
       type,
       data,
       timestamp: Date.now(),

@@ -403,21 +403,21 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 57: Static assets are cached**
     - **Validates: Requirements 15.3, 20.7_
 
-- [-] 23. Offline support and data synchronization
+- [x] 23. Offline support and data synchronization
   - [x] 23.1 Create StorageService for IndexedDB
     - Implement saveToCache, getFromCache, clearCache methods
     - Store queued operations (completions, preferences) when offline
     - Implement syncWithServer to process queued operations on reconnection
     - _Requirements: 15.5, 15.6_
   
-  - [-] 23.2 Implement offline completion queueing
+  - [x] 23.2 Implement offline completion queueing
     - When user completes dare offline, store in IndexedDB with pending flag
     - Display optimistic UI update (show completion, increment streak)
     - On reconnection, sync completion to backend
     - If sync fails, revert UI and show error
     - _Requirements: 15.5, 15.6_
   
-  - [ ] 23.3 Implement network status detection
+  - [x] 23.3 Implement network status detection
     - Listen for online/offline events
     - Display offline indicator in UI when disconnected
     - Trigger sync when connection restored
@@ -428,8 +428,8 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 42: Offline state displays cache**
     - **Validates: Requirements 15.5, 15.6_
 
-- [ ] 24. Error handling and recovery
-  - [ ] 24.1 Implement comprehensive error handling
+- [x] 24. Error handling and recovery
+  - [x] 24.1 Implement comprehensive error handling
     - Add error boundaries for React components
     - Implement retry logic with exponential backoff
     - Display user-friendly error messages based on error type
@@ -446,8 +446,8 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 48: Errors are logged**
     - **Validates: Requirements 16.1, 16.2, 16.3, 16.4, 16.5, 16.6_
 
-- [ ] 25. Backend notification scheduling and delivery
-  - [ ] 25.1 Implement daily notification scheduler
+- [x] 25. Backend notification scheduling and delivery
+  - [x] 25.1 Implement daily notification scheduler
     - Create scheduled job (using node-cron or similar) to run at configured time
     - For each user with notifications_enabled = true, check dare completion
     - Send reminder notification if dare not completed
@@ -455,7 +455,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Apply mode-aware personality to notification copy
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6_
   
-  - [ ] 25.2 Implement push notification sending
+  - [x] 25.2 Implement push notification sending
     - Use web-push library to send notifications to subscribed endpoints
     - Handle notification failures (expired subscriptions, invalid endpoints)
     - Remove invalid subscriptions from database
@@ -466,8 +466,8 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 33: Incomplete dare triggers reminder**
     - **Validates: Requirements 13.2, 13.6_
 
-- [ ] 26. Responsive design and mobile optimization
-  - [ ] 26.1 Implement responsive layouts for all screens
+- [x] 26. Responsive design and mobile optimization
+  - [x] 26.1 Implement responsive layouts for all screens
     - Ensure all screens work from 320px to 1920px width
     - Use Tailwind responsive utilities (sm, md, lg, xl)
     - Test on mobile (375px), tablet (768px), desktop (1920px)
@@ -481,8 +481,8 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 54: Typography scales responsively**
     - **Validates: Requirements 19.2, 19.3, 19.4_
 
-- [ ] 27. Performance optimization
-  - [ ] 27.1 Optimize frontend performance
+- [-] 27. Performance optimization
+  - [-] 27.1 Optimize frontend performance
     - Implement code splitting for routes
     - Lazy load components not needed for initial render
     - Optimize images and assets
