@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDareStore } from '../stores/dareStore';
 import { useAuthStore } from '../stores/authStore';
+import { ShareButton } from '../components/ShareButton';
 
 export const HomeScreen: React.FC = () => {
   const { currentDare, isLoading, isSpinning, isCompleting, error, fetchTodaysDare, spin, complete } = useDareStore();
@@ -181,14 +182,14 @@ export const HomeScreen: React.FC = () => {
         )}
 
         {/* Celebration overlay */}
-        {showCelebration && (
+        {showCelebration && currentDare && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 animate-fadeIn">
             <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-md text-center transform transition-all animate-bounce-in shadow-2xl">
               <div className="text-6xl mb-4 animate-bounce">🎉</div>
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
                 Dare Complete!
               </h3>
-              <p className="text-lg text-gray-600 dark:text-gray-300 mb-4">
+              <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
                 {newStreak === 1 ? (
                   "You've started your streak! Keep it going!"
                 ) : newStreak >= 7 ? (
@@ -198,8 +199,31 @@ export const HomeScreen: React.FC = () => {
                 )}
               </p>
               {newStreak >= 7 && (
-                <div className="text-4xl animate-pulse">🔥</div>
+                <div className="text-4xl animate-pulse mb-6">🔥</div>
               )}
+              
+              {/* Share button */}
+              <div className="flex flex-col gap-3">
+                <ShareButton
+                  dareText={currentDare.text}
+                  streak={newStreak}
+                  mode={user?.currentMode || 'chill'}
+                  isCompleted={true}
+                  variant="primary"
+                  className="w-full"
+                  onShareComplete={(success, method) => {
+                    if (success) {
+                      console.log(`Shared via ${method}`);
+                    }
+                  }}
+                />
+                <button
+                  onClick={() => setShowCelebration(false)}
+                  className="min-h-[44px] px-6 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                >
+                  Continue
+                </button>
+              </div>
             </div>
           </div>
         )}

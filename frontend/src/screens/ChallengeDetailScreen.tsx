@@ -5,6 +5,7 @@ import { useAuthStore } from '../stores/authStore';
 import { Button } from '../components/Button';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { ShareButton } from '../components/ShareButton';
 
 export const ChallengeDetailScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -155,18 +156,26 @@ export const ChallengeDetailScreen: React.FC = () => {
             </div>
           )}
 
-          {/* Completion button */}
-          <div className="flex justify-center">
+          {/* Completion and share buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
               onClick={handleComplete}
               disabled={isCompleting}
               loading={isCompleting}
               mode={mode}
               variant="primary"
-              className="w-full sm:w-auto min-w-[200px]"
+              className="flex-1 sm:flex-none min-w-[200px]"
             >
               {isCompleting ? 'Completing...' : '✓ Mark Complete'}
             </Button>
+            <ShareButton
+              dareText={currentDare.text}
+              streak={user?.currentStreak || 0}
+              mode={mode}
+              isCompleted={false}
+              variant="secondary"
+              className="flex-1 sm:flex-none min-w-[200px]"
+            />
           </div>
         </div>
 

@@ -333,8 +333,8 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Provide back navigation to Home
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
 
-- [~] 18. Frontend dark mode and theming
-  - [ ] 18.1 Implement theme detection and application
+- [x] 18. Frontend dark mode and theming
+  - [x] 18.1 Implement theme detection and application
     - Detect system dark mode preference using matchMedia
     - Apply dark mode as default color scheme
     - Apply light mode when system preference is light
@@ -347,8 +347,8 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 28: Consistent theme across screens**
     - **Validates: Requirements 12.2, 12.3, 12.4, 12.5_
 
-- [~] 19. Frontend notification service
-  - [ ] 19.1 Create NotificationService for push notifications
+- [x] 19. Frontend notification service
+  - [x] 19.1 Create NotificationService for push notifications
     - Implement requestPermission to show browser prompt
     - Implement subscribe to register push subscription with backend
     - Implement unsubscribe to remove subscription
@@ -361,8 +361,8 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 32: Completion triggers congratulatory notification**
     - **Validates: Requirements 13.1, 13.3, 13.5_
 
-- [~] 20. Frontend social sharing
-  - [ ] 20.1 Implement share functionality
+- [-] 20. Frontend social sharing
+  - [x] 20.1 Implement share functionality
     - Add share button on completion screen
     - Generate shareable content with dare text and streak
     - Use Web Share API (navigator.share) for native sharing
