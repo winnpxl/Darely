@@ -361,7 +361,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 32: Completion triggers congratulatory notification**
     - **Validates: Requirements 13.1, 13.3, 13.5_
 
-- [-] 20. Frontend social sharing
+- [x] 20. Frontend social sharing
   - [x] 20.1 Implement share functionality
     - Add share button on completion screen
     - Generate shareable content with dare text and streak
@@ -378,11 +378,11 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 39: Share without authentication**
     - **Validates: Requirements 14.2, 14.3, 14.4, 14.6, 14.7_
 
-- [ ] 21. Checkpoint - Frontend core functionality complete
+- [x] 21. Checkpoint - Frontend core functionality complete
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 22. PWA manifest and service worker setup
-  - [ ] 22.1 Create PWA manifest file
+- [x] 22. PWA manifest and service worker setup
+  - [x] 22.1 Create PWA manifest file
     - Define app name, short_name, description
     - Add app icons in multiple sizes (192x192, 512x512)
     - Set display mode to "standalone"
@@ -390,7 +390,7 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - Configure start_url and scope
     - _Requirements: 15.1, 15.2_
   
-  - [ ] 22.2 Set up Workbox service worker
+  - [x] 22.2 Set up Workbox service worker
     - Install Workbox and configure for Vite
     - Implement precaching for static assets (JS, CSS, images)
     - Implement runtime caching for API requests
@@ -403,14 +403,14 @@ The design uses TypeScript throughout, with React 18+ for the frontend, Express 
     - **Property 57: Static assets are cached**
     - **Validates: Requirements 15.3, 20.7_
 
-- [ ] 23. Offline support and data synchronization
-  - [ ] 23.1 Create StorageService for IndexedDB
+- [-] 23. Offline support and data synchronization
+  - [x] 23.1 Create StorageService for IndexedDB
     - Implement saveToCache, getFromCache, clearCache methods
     - Store queued operations (completions, preferences) when offline
     - Implement syncWithServer to process queued operations on reconnection
     - _Requirements: 15.5, 15.6_
   
-  - [ ] 23.2 Implement offline completion queueing
+  - [-] 23.2 Implement offline completion queueing
     - When user completes dare offline, store in IndexedDB with pending flag
     - Display optimistic UI update (show completion, increment streak)
     - On reconnection, sync completion to backend

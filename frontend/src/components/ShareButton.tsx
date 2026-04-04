@@ -9,7 +9,6 @@ interface ShareButtonProps {
   mode: Mode;
   isCompleted?: boolean;
   variant?: 'primary' | 'secondary' | 'tertiary';
-  size?: 'sm' | 'md' | 'lg';
   className?: string;
   onShareComplete?: (success: boolean, method: string) => void;
 }
@@ -20,7 +19,6 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   mode,
   isCompleted = false,
   variant = 'secondary',
-  size = 'md',
   className = '',
   onShareComplete
 }) => {
@@ -128,7 +126,6 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
           onClick={() => setShowSocialOptions(false)}
           variant={variant}
           mode={mode}
-          size={size}
           className={className}
         >
           <span className="mr-2">{shareIcon}</span>
@@ -143,7 +140,6 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       onClick={handleShare}
       variant={variant}
       mode={mode}
-      size={size}
       loading={isSharing}
       className={className}
       disabled={isSharing}
