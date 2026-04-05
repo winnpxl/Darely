@@ -212,7 +212,6 @@ export async function query(text: string, params?: any[]) {
       // Handle INSERT with RETURNING
       if (sqliteQuery.trim().toUpperCase().startsWith('INSERT')) {
         console.log('Processing INSERT with RETURNING');
-        console.log('Returning columns:', returningMatch[1]);
         
         // Execute INSERT
         const stmt = db.prepare(sqliteQuery);
@@ -220,19 +219,18 @@ export async function query(text: string, params?: any[]) {
         
         console.log('INSERT info:', info);
         
-        // Get the inserted row - the id should be the first parameter
-        const id = params?.[0];
         const tableName = sqliteQuery.match(/INTO\s+(\w+)/i)?.[1];
         
-        // Clean up the RETURNING columns (remove newlines and extra spaces)
+        // Clean up the RETURNING columns
         const returningColumns = returningMatch[1].trim().replace(/\s+/g, ' ');
         
-        const selectQuery = `SELECT ${returningColumns} FROM ${tableName} WHERE id = ?`;
+        // Use rowid to be safe and independent of column names
+        const selectQuery = `SELECT ${returningColumns} FROM ${tableName} WHERE rowid = ?`;
         
-        console.log('INSERT with RETURNING:', { id, tableName, selectQuery });
+        console.log('INSERT with RETURNING:', { rowid: info.lastInsertRowid, tableName, selectQuery });
         
         const selectStmt = db.prepare(selectQuery);
-        const row = selectStmt.get(id);
+        const row = selectStmt.get(info.lastInsertRowid);
         
         console.log('Retrieved row:', row);
         
@@ -252,8 +250,17 @@ export async function query(text: string, params?: any[]) {
         const whereClause = sqliteQuery.match(/WHERE\s+(.+?)(?:;|$)/i)?.[1] || '1=1';
         
         const selectQuery = `SELECT ${returningMatch[1]} FROM ${tableName} WHERE ${whereClause}`;
+        
+        // Count how many placeholders are in the SELECT query (which comes from the WHERE clause)
+        const placeholderCount = (selectQuery.match(/\?/g) || []).length;
+        
+        console.log('UPDATE with RETURNING:', { tableName, placeholderCount, selectQuery });
+        
         const selectStmt = db.prepare(selectQuery);
-        const rows = params ? selectStmt.all(...params.slice(-whereClause.split('?').length + 1)) : selectStmt.all();
+        // Slice exactly the number of parameters needed for the WHERE clause
+        const rows = params && placeholderCount > 0 
+          ? selectStmt.all(...params.slice(-placeholderCount)) 
+          : selectStmt.all();
         
         const duration = Date.now() - start;
         console.log('Executed UPDATE with RETURNING', { duration, rows: rows.length });
