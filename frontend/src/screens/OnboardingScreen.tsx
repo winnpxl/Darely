@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { notificationService } from '../services/notificationService';
 
 export const OnboardingScreen: React.FC = () => {
   const [currentScreen, setCurrentScreen] = useState(0);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = 'Darely | Welcome';
+  }, []);
 
   const screens = [
     {

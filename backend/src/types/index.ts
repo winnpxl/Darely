@@ -9,6 +9,7 @@ export interface User {
   currentMode: Mode
   notificationsEnabled: boolean
   onboardingCompleted: boolean
+  timezone?: string
   createdAt: Date
   updatedAt: Date
   lastActiveDate: Date | null

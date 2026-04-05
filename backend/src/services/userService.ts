@@ -11,7 +11,7 @@ export async function getUserProfile(userId: string): Promise<{
   const userResult = await query(
     `SELECT id, email, current_streak, longest_streak, total_completions,
             current_mode, notifications_enabled, onboarding_completed,
-            created_at, updated_at, last_active_date
+            timezone, created_at, updated_at, last_active_date
      FROM users WHERE id = $1`,
     [userId]
   )
@@ -31,6 +31,7 @@ export async function getUserProfile(userId: string): Promise<{
     currentMode: row.current_mode,
     notificationsEnabled: row.notifications_enabled,
     onboardingCompleted: row.onboarding_completed,
+    timezone: row.timezone,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     lastActiveDate: row.last_active_date,
@@ -101,6 +102,7 @@ export async function updateUserPreferences(
   updates: {
     mode?: Mode
     notificationsEnabled?: boolean
+    timezone?: string
   }
 ): Promise<Omit<User, 'passwordHash'>> {
   // Validate mode if provided
@@ -125,6 +127,12 @@ export async function updateUserPreferences(
     paramIndex++
   }
 
+  if (updates.timezone !== undefined) {
+    updateFields.push(`timezone = $${paramIndex}`)
+    values.push(updates.timezone)
+    paramIndex++
+  }
+
   if (updateFields.length === 0) {
     throw new ValidationError('No valid updates provided')
   }
@@ -139,7 +147,7 @@ export async function updateUserPreferences(
      WHERE id = $${paramIndex}
      RETURNING id, email, current_streak, longest_streak, total_completions,
                current_mode, notifications_enabled, onboarding_completed,
-               created_at, updated_at, last_active_date`,
+               timezone, created_at, updated_at, last_active_date`,
     values
   )
 
@@ -158,6 +166,7 @@ export async function updateUserPreferences(
     currentMode: row.current_mode,
     notificationsEnabled: row.notifications_enabled,
     onboardingCompleted: row.onboarding_completed,
+    timezone: row.timezone,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     lastActiveDate: row.last_active_date,

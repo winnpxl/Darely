@@ -37,6 +37,7 @@ function initializeSchema() {
         current_mode TEXT DEFAULT 'chill',
         notifications_enabled INTEGER DEFAULT 0,
         onboarding_completed INTEGER DEFAULT 0,
+        timezone TEXT DEFAULT 'UTC',
         last_active_date TEXT,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -114,7 +115,16 @@ function initializeSchema() {
     // Seed data
     seedData();
   } else {
-    console.log('Database schema already exists');
+    console.log('Database schema already exists. Checking for migrations...');
+    
+    // Migration: Add timezone column to users table if it doesn't exist
+    const tableInfo = db.prepare("PRAGMA table_info(users)").all() as any[];
+    const hasTimezone = tableInfo.some(column => column.name === 'timezone');
+    
+    if (!hasTimezone) {
+      console.log('Adding timezone column to users table...');
+      db.exec("ALTER TABLE users ADD COLUMN timezone TEXT DEFAULT 'UTC'");
+    }
   }
 }
 

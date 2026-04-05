@@ -54,12 +54,13 @@ router.patch(
         return res.status(401).json({ error: 'Unauthorized' })
       }
 
-      const { mode, notificationsEnabled } = req.body
+      const { mode, notificationsEnabled, timezone } = req.body
 
       // Update preferences
       const user = await userService.updateUserPreferences(req.userId, {
         mode,
         notificationsEnabled,
+        timezone,
       })
 
       // If mode changed, assign new dare for today

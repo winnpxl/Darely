@@ -28,6 +28,7 @@ export const HomeScreen: React.FC = () => {
   const [spinAnimation, setSpinAnimation] = useState(false);
 
   useEffect(() => {
+    document.title = 'Darely | Daily Challenges';
     fetchTodaysDare();
   }, [fetchTodaysDare]);
 

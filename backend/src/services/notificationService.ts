@@ -35,7 +35,7 @@ class NotificationService {
   }
 
   /**
-   * Start the daily notification scheduler
+   * Start the notification scheduler
    */
   public startScheduler(): void {
     if (!this.isInitialized) {
@@ -43,108 +43,130 @@ class NotificationService {
       return;
     }
 
-    // Schedule daily notifications at 9 AM
-    cron.schedule('0 9 * * *', async () => {
-      console.log('Running daily notification job...');
-      await this.sendDailyNotifications();
-    }, {
-      timezone: 'UTC' // You might want to make this configurable
+    // Run every hour at the top of the hour to check for users in various timezones
+    cron.schedule('0 * * * *', async () => {
+      console.log('Running hourly notification check...');
+      await this.processScheduledNotifications();
     });
 
-    // Also schedule evening reminders at 6 PM for incomplete dares
-    cron.schedule('0 18 * * *', async () => {
-      console.log('Running evening reminder job...');
-      await this.sendEveningReminders();
-    }, {
-      timezone: 'UTC'
-    });
+    // Run a quick check on startup to see if we should send any notifications now
+    this.processScheduledNotifications().catch(err => 
+      console.error('Error in initial notification process:', err)
+    );
 
-    console.log('Notification scheduler started');
+    console.log('Notification scheduler started (hourly check enabled)');
   }
 
   /**
-   * Send daily notifications to all users with notifications enabled
+   * Process all notifications that should be sent in the current hour
    */
-  private async sendDailyNotifications(): Promise<void> {
+  private async processScheduledNotifications(): Promise<void> {
     try {
       // Get all users with notifications enabled who have push subscriptions
+      // We'll filter them by their local time
       const users = db.prepare(`
-        SELECT DISTINCT u.id, u.email, u.current_mode, u.current_streak,
+        SELECT DISTINCT u.id, u.email, u.current_mode, u.current_streak, u.timezone,
                ps.endpoint, ps.p256dh_key, ps.auth_key
         FROM users u
         JOIN push_subscriptions ps ON u.id = ps.user_id
         WHERE u.notifications_enabled = 1
       `).all() as any[];
 
-      console.log(`Sending daily notifications to ${users.length} users`);
+      if (users.length === 0) return;
 
+      const now = new Date();
+      let sentCount = 0;
+      
       for (const user of users) {
-        try {
-          // Check if user has completed today's dare
-          const today = new Date().toISOString().split('T')[0];
-          const completedToday = db.prepare(`
-            SELECT COUNT(*) as count
-            FROM dare_logs
-            WHERE user_id = ? AND date = ? AND was_completed = 1
-          `).get(user.id) as { count: number };
+        const timezone = user.timezone || 'UTC';
+        const localHour = this.getLocalHour(now, timezone);
 
-          if (completedToday.count === 0) {
-            // Send motivational notification
-            const payload = this.createDailyNotificationPayload(user.current_mode, user.current_streak);
-            await this.sendNotification(user, payload);
-          }
-        } catch (error) {
-          console.error(`Failed to send notification to user ${user.id}:`, error);
-          // Remove invalid subscription
-          if (this.isInvalidSubscriptionError(error)) {
-            await this.removeInvalidSubscription(user.endpoint);
-          }
+        // Daily morning notification at 9 AM
+        if (localHour === 9) {
+          await this.sendTimedNotification(user, 'daily', now);
+          sentCount++;
+        } 
+        // Evening reminder at 6 PM (18:00)
+        else if (localHour === 18) {
+          await this.sendTimedNotification(user, 'evening', now);
+          sentCount++;
         }
       }
+
+      if (sentCount > 0) {
+        console.log(`Processed scheduled notifications. Sent ${sentCount} notifications across timezones.`);
+      }
     } catch (error) {
-      console.error('Failed to send daily notifications:', error);
+      console.error('Failed to process scheduled notifications:', error);
     }
   }
 
   /**
-   * Send evening reminders for incomplete dares
+   * Get the current hour in a specific timezone (0-23)
    */
-  private async sendEveningReminders(): Promise<void> {
+  private getLocalHour(date: Date, timezone: string): number {
     try {
-      const users = db.prepare(`
-        SELECT DISTINCT u.id, u.email, u.current_mode, u.current_streak,
-               ps.endpoint, ps.p256dh_key, ps.auth_key
-        FROM users u
-        JOIN push_subscriptions ps ON u.id = ps.user_id
-        WHERE u.notifications_enabled = 1
-      `).all() as any[];
+      const timeString = date.toLocaleString("en-US", {
+        timeZone: timezone,
+        hour: 'numeric',
+        hour12: false
+      });
+      return parseInt(timeString);
+    } catch (e) {
+      // Fallback to UTC if timezone is invalid
+      return date.getUTCHours();
+    }
+  }
 
-      console.log(`Sending evening reminders to ${users.length} users`);
+  /**
+   * Get the current local date in YYYY-MM-DD format for a specific timezone
+   */
+  private getLocalDateString(date: Date, timezone: string): string {
+    try {
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: timezone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+      const parts = formatter.formatToParts(date);
+      const year = parts.find(p => p.type === 'year')?.value;
+      const month = parts.find(p => p.type === 'month')?.value;
+      const day = parts.find(p => p.type === 'day')?.value;
+      return `${year}-${month}-${day}`;
+    } catch (e) {
+      // Fallback to UTC date
+      return date.getUTCDate().toString().padStart(2, '0');
+    }
+  }
 
-      for (const user of users) {
-        try {
-          // Check if user has completed today's dare
-          const today = new Date().toISOString().split('T')[0];
-          const completedToday = db.prepare(`
-            SELECT COUNT(*) as count
-            FROM dare_logs
-            WHERE user_id = ? AND date = ? AND was_completed = 1
-          `).get(user.id) as { count: number };
+  /**
+   * Send a timed notification to a specific user if they haven't completed their dare
+   */
+  private async sendTimedNotification(user: any, type: 'daily' | 'evening', now: Date): Promise<void> {
+    try {
+      const timezone = user.timezone || 'UTC';
+      const localDate = this.getLocalDateString(now, timezone);
 
-          if (completedToday.count === 0) {
-            // Send reminder notification
-            const payload = this.createReminderNotificationPayload(user.current_mode, user.current_streak);
-            await this.sendNotification(user, payload);
-          }
-        } catch (error) {
-          console.error(`Failed to send reminder to user ${user.id}:`, error);
-          if (this.isInvalidSubscriptionError(error)) {
-            await this.removeInvalidSubscription(user.endpoint);
-          }
-        }
+      // Check if user has completed today's dare
+      const completedToday = db.prepare(`
+        SELECT COUNT(*) as count
+        FROM dare_logs
+        WHERE user_id = ? AND assigned_date = ? AND was_completed = 1
+      `).get(user.id, localDate) as { count: number };
+
+      if (completedToday.count === 0) {
+        const payload = type === 'daily' 
+          ? this.createDailyNotificationPayload(user.current_mode, user.current_streak)
+          : this.createReminderNotificationPayload(user.current_mode, user.current_streak);
+          
+        await this.sendNotification(user, payload);
       }
     } catch (error) {
-      console.error('Failed to send evening reminders:', error);
+      console.error(`Failed to send ${type} notification to user ${user.id}:`, error);
+      if (this.isInvalidSubscriptionError(error)) {
+        await this.removeInvalidSubscription(user.endpoint);
+      }
     }
   }
 

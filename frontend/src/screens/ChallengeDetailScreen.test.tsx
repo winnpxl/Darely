@@ -14,7 +14,7 @@ const mockNavigate = vi.fn();
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
   return {
-    ...actual,
+    ...(actual as any),
     useNavigate: () => mockNavigate,
   };
 });
@@ -64,15 +64,17 @@ describe('ChallengeDetailScreen', () => {
     vi.mocked(useAuthStore).mockReturnValue({
       user: mockUser,
       isAuthenticated: true,
-      isLoading: false,
+      loading: false,
       error: null,
-      signIn: vi.fn(),
-      signUp: vi.fn(),
-      signOut: vi.fn(),
+      login: vi.fn(),
+      signup: vi.fn(),
+      logout: vi.fn(),
       verifyAuth: vi.fn(),
       setUser: mockSetUser,
+      setError: vi.fn(),
       clearError: vi.fn(),
-    });
+      token: 'test-token',
+    } as any);
   });
 
   const renderComponent = () => {
@@ -232,15 +234,17 @@ describe('ChallengeDetailScreen', () => {
     vi.mocked(useAuthStore).mockReturnValue({
       user: { ...mockUser, currentMode: 'chaos' },
       isAuthenticated: true,
-      isLoading: false,
+      loading: false,
       error: null,
-      signIn: vi.fn(),
-      signUp: vi.fn(),
-      signOut: vi.fn(),
+      login: vi.fn(),
+      signup: vi.fn(),
+      logout: vi.fn(),
       verifyAuth: vi.fn(),
       setUser: mockSetUser,
+      setError: vi.fn(),
       clearError: vi.fn(),
-    });
+      token: 'test-token',
+    } as any);
 
     renderComponent();
     expect(screen.getByText('chaos mode')).toBeInTheDocument();
@@ -250,15 +254,17 @@ describe('ChallengeDetailScreen', () => {
     vi.mocked(useAuthStore).mockReturnValue({
       user: { ...mockUser, currentMode: 'wholesome' },
       isAuthenticated: true,
-      isLoading: false,
+      loading: false,
       error: null,
-      signIn: vi.fn(),
-      signUp: vi.fn(),
-      signOut: vi.fn(),
+      login: vi.fn(),
+      signup: vi.fn(),
+      logout: vi.fn(),
       verifyAuth: vi.fn(),
       setUser: mockSetUser,
+      setError: vi.fn(),
       clearError: vi.fn(),
-    });
+      token: 'test-token',
+    } as any);
 
     renderComponent();
     expect(screen.getByText('wholesome mode')).toBeInTheDocument();

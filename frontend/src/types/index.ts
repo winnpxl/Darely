@@ -10,6 +10,7 @@ export interface User {
   notificationsEnabled: boolean;
   lastActiveDate: string | null;
   createdAt: string;
+  timezone?: string;
 }
 
 export interface Dare {

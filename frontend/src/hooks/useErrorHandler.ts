@@ -3,7 +3,7 @@ import { useAuthStore } from '../stores/authStore';
 import { errorService, AppError, RetryConfig } from '../services/errorService';
 
 export const useErrorHandler = () => {
-  const { signOut } = useAuthStore();
+  const { logout } = useAuthStore();
 
   const handleError = useCallback((
     error: unknown,
@@ -24,11 +24,11 @@ export const useErrorHandler = () => {
 
     // Sign out if it's an auth error (except during signin/signup)
     if (errorService.shouldSignOut(appError)) {
-      signOut();
+      logout();
     }
 
     return appError;
-  }, [signOut]);
+  }, [logout]);
 
   const withRetry = useCallback(async <T>(
     fn: () => Promise<T>,

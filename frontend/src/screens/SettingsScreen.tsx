@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { ModeSelector } from '../components/ModeSelector';
@@ -6,9 +6,8 @@ import { Button } from '../components/Button';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { userService } from '../services/userService';
 import type { Mode } from '../types';
-
-const API_BASE = '/api';
 
 export const SettingsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -16,6 +15,10 @@ export const SettingsScreen: React.FC = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.title = 'Darely | Settings';
+  }, []);
 
   const handleModeChange = async (newMode: Mode) => {
     if (!user) return;
@@ -25,25 +28,8 @@ export const SettingsScreen: React.FC = () => {
     setSuccessMessage(null);
 
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE}/users/preferences`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          mode: newMode,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to update mode');
-      }
-
-      const data = await response.json();
-      setUser(data);
+      const updatedUser = await userService.updatePreferences({ mode: newMode });
+      setUser(updatedUser);
       setSuccessMessage(`Mode changed to ${newMode}!`);
       setTimeout(() => setSuccessMessage(null), 3000);
     } catch (err) {
@@ -61,25 +47,8 @@ export const SettingsScreen: React.FC = () => {
     setSuccessMessage(null);
 
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE}/users/preferences`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          notificationsEnabled: !user.notificationsEnabled,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to update preferences');
-      }
-
-      const data = await response.json();
-      setUser(data);
+      const updatedUser = await userService.updatePreferences({ notificationsEnabled: !user.notificationsEnabled });
+      setUser(updatedUser);
       setSuccessMessage('Notification preferences updated!');
       setTimeout(() => setSuccessMessage(null), 3000);
     } catch (err) {

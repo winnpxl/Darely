@@ -9,7 +9,9 @@ import {
 import { User, AuthResult } from '../types/index.js'
 
 const SALT_ROUNDS = 10
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key'
+const _JWT_SECRET = process.env.JWT_SECRET
+if (!_JWT_SECRET) throw new Error('JWT_SECRET environment variable is required')
+const JWT_SECRET: string = _JWT_SECRET
 const JWT_EXPIRES_IN: string = process.env.JWT_EXPIRES_IN || '30d'
 
 // Email validation regex (RFC 5322 simplified)
@@ -28,7 +30,8 @@ function validatePassword(password: string): boolean {
 // Sign up new user
 export async function signUp(
   email: string,
-  password: string
+  password: string,
+  timezone: string = 'UTC'
 ): Promise<AuthResult> {
   // Validate email format
   if (!validateEmail(email)) {
@@ -57,23 +60,20 @@ export async function signUp(
 
   // Create user (SQLite uses 0/1 for booleans)
   const result = await query(
-    `INSERT INTO users (id, email, password_hash, current_mode, notifications_enabled, onboarding_completed)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO users (id, email, password_hash, current_mode, notifications_enabled, onboarding_completed, timezone)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING id, email, current_streak, longest_streak, total_completions, 
-               current_mode, notifications_enabled, onboarding_completed, 
+               current_mode, notifications_enabled, onboarding_completed, timezone,
                created_at, updated_at, last_active_date`,
-    [userId, email.toLowerCase(), passwordHash, 'chill', 0, 0]
+    [userId, email.toLowerCase(), passwordHash, 'chill', 0, 0, timezone]
   )
 
-  console.log('Query result:', result);
-  console.log('Result rows:', result.rows);
-  console.log('First row:', result.rows[0]);
-
   if (!result.rows || result.rows.length === 0) {
-    throw new Error('Failed to create user - no data returned from database');
+    throw new Error('Failed to create user - no data returned from database')
   }
 
   const user = result.rows[0] as any
+
 
   // Generate JWT token
   const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
@@ -116,7 +116,8 @@ export async function signUp(
 // Sign in existing user
 export async function signIn(
   email: string,
-  password: string
+  password: string,
+  timezone?: string
 ): Promise<AuthResult> {
   // Validate inputs
   if (!email || !password) {
@@ -157,12 +158,20 @@ export async function signIn(
   // Generate session ID
   const sessionId = randomUUID()
 
-  // Create session
+  // Update session
   await query(
     `INSERT INTO user_sessions (id, user_id, token, expires_at)
      VALUES ($1, $2, $3, $4)`,
     [sessionId, user.id, token, expiresAt.toISOString()]
   )
+
+  // Update timezone if provided
+  if (timezone) {
+    await query('UPDATE users SET timezone = $1, updated_at = datetime(\'now\') WHERE id = $2', [
+      timezone,
+      user.id,
+    ])
+  }
 
   return {
     userId: user.id,
@@ -200,7 +209,7 @@ export async function verifyToken(
     // Check if session exists and is not expired
     const sessionResult = await query(
       `SELECT user_id, expires_at FROM user_sessions 
-       WHERE token = $1 AND expires_at > NOW()`,
+       WHERE token = $1 AND expires_at > datetime('now')`,
       [token]
     )
 
@@ -210,7 +219,7 @@ export async function verifyToken(
 
     // Update last accessed time
     await query(
-      `UPDATE user_sessions SET last_accessed_at = NOW() WHERE token = $1`,
+      `UPDATE user_sessions SET last_accessed_at = datetime('now') WHERE token = $1`,
       [token]
     )
 

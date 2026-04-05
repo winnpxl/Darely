@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useEffect, useState, FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 
@@ -7,6 +7,10 @@ export const SignInScreen: React.FC = () => {
   const [password, setPassword] = useState('');
   const { login, error, loading } = useAuthStore();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = 'Darely | Sign In';
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

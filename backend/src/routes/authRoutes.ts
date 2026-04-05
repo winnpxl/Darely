@@ -1,15 +1,26 @@
 import { Router, Request, Response, NextFunction } from 'express'
+import rateLimit from 'express-rate-limit'
 import * as authService from '../services/authService.js'
-import { authenticate } from '../middleware/auth.js'
+import { authenticate, AuthenticatedRequest } from '../middleware/auth.js'
 
 const router = Router()
+
+// Rate limiter: max 10 auth attempts per 15 minutes per IP
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { error: 'Too many attempts. Please try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
 
 // POST /api/auth/signup
 router.post(
   '/signup',
+  authLimiter,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { email, password } = req.body
+      const { email, password, timezone } = req.body
 
       if (!email || !password) {
         return res
@@ -17,10 +28,10 @@ router.post(
           .json({ error: 'Email and password are required' })
       }
 
-      const result = await authService.signUp(email, password)
-      res.status(201).json(result)
+      const result = await authService.signUp(email, password, timezone)
+      return res.status(201).json(result)
     } catch (error) {
-      next(error)
+      return next(error)
     }
   }
 )
@@ -28,9 +39,10 @@ router.post(
 // POST /api/auth/signin
 router.post(
   '/signin',
+  authLimiter,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { email, password } = req.body
+      const { email, password, timezone } = req.body
 
       if (!email || !password) {
         return res
@@ -38,10 +50,10 @@ router.post(
           .json({ error: 'Email and password are required' })
       }
 
-      const result = await authService.signIn(email, password)
-      res.json(result)
+      const result = await authService.signIn(email, password, timezone)
+      return res.json(result)
     } catch (error) {
-      next(error)
+      return next(error)
     }
   }
 )
@@ -59,9 +71,9 @@ router.post(
       }
 
       await authService.signOut(token)
-      res.json({ success: true })
+      return res.json({ success: true })
     } catch (error) {
-      next(error)
+      return next(error)
     }
   }
 )
@@ -70,23 +82,12 @@ router.post(
 router.get(
   '/verify',
   authenticate,
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const token = req.headers.authorization?.replace('Bearer ', '')
-
-      if (!token) {
-        return res.status(401).json({ error: 'No token provided' })
-      }
-
-      const user = await authService.verifyToken(token)
-
-      if (!user) {
-        return res.status(401).json({ valid: false })
-      }
-
-      res.json({ valid: true, user })
+      return res.json({ valid: true, user: req.user, token })
     } catch (error) {
-      next(error)
+      return next(error)
     }
   }
 )

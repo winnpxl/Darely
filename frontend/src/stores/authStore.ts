@@ -13,14 +13,13 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  signOut: () => Promise<void>; // Alias for logout
   verifyAuth: () => Promise<void>;
   setUser: (user: User) => void;
   setError: (error: string | null) => void;
   clearError: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set, get) => ({
+export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
   user: null,
   token: null,
@@ -86,9 +85,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  signOut: async () => {
-    return get().logout();
-  },
 
   verifyAuth: async () => {
     try {

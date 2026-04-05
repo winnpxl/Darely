@@ -12,10 +12,11 @@ class AuthService {
   }
 
   async signUp(email: string, password: string): Promise<AuthResponse> {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const response = await fetch(`${API_BASE}/auth/signup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, timezone }),
     });
 
     if (!response.ok) {
@@ -29,10 +30,11 @@ class AuthService {
   }
 
   async signIn(email: string, password: string): Promise<AuthResponse> {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const response = await fetch(`${API_BASE}/auth/signin`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, timezone }),
     });
 
     if (!response.ok) {

@@ -26,6 +26,7 @@ export const ProfileScreen: React.FC = () => {
   const limit = 10;
 
   useEffect(() => {
+    document.title = 'Darely | Profile';
     loadHistory();
   }, []);
 

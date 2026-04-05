@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useEffect, useState, FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 
@@ -9,6 +9,10 @@ export const SignUpScreen: React.FC = () => {
   const [passwordError, setPasswordError] = useState('');
   const { signup, error, loading } = useAuthStore();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = 'Darely | Sign Up';
+  }, []);
 
   const validateEmail = (email: string): boolean => {
     // RFC 5322 simplified validation

@@ -3,17 +3,20 @@ import jwt from 'jsonwebtoken'
 import { query } from '../db/index.js'
 import { AuthenticationError } from './errorHandler.js'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key'
+const _JWT_SECRET = process.env.JWT_SECRET
+if (!_JWT_SECRET) throw new Error('JWT_SECRET environment variable is required')
+const JWT_SECRET: string = _JWT_SECRET
 
 // Extend Request type to include userId
 export interface AuthenticatedRequest extends Request {
   userId?: string
+  user?: any
 }
 
 // Authentication middleware
 export async function authenticate(
   req: AuthenticatedRequest,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ) {
   try {
@@ -37,7 +40,7 @@ export async function authenticate(
     // Check if session exists and is not expired
     const sessionResult = await query(
       `SELECT user_id, expires_at FROM user_sessions 
-       WHERE token = $1 AND expires_at > NOW()`,
+       WHERE token = $1 AND expires_at > datetime('now')`,
       [token]
     )
 
@@ -45,17 +48,31 @@ export async function authenticate(
       throw new AuthenticationError('Session expired or invalid')
     }
 
+    // Fetch user if not already attached
+    const userResult = await query(
+      `SELECT id, email, current_streak, longest_streak, total_completions, 
+              current_mode, notifications_enabled, onboarding_completed, 
+              created_at, updated_at, last_active_date
+       FROM users WHERE id = $1`,
+      [decoded.userId]
+    )
+
+    if (userResult.rows.length === 0) {
+      throw new AuthenticationError('User not found')
+    }
+
     // Update last accessed time
     await query(
-      `UPDATE user_sessions SET last_accessed_at = NOW() WHERE token = $1`,
+      `UPDATE user_sessions SET last_accessed_at = datetime('now') WHERE token = $1`,
       [token]
     )
 
-    // Attach userId to request
+    // Attach user to request
     req.userId = decoded.userId
+    req.user = userResult.rows[0]
 
     next()
-  } catch (error) {
-    next(error)
+  } catch (err) {
+    next(err)
   }
 }
