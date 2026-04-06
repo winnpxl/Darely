@@ -29,7 +29,7 @@ router.post(
       }
 
       const result = await authService.signUp(email, password, timezone)
-      return res.status(201).json(result)
+      return res.status(201).json({ token: result.token, user: result.user })
     } catch (error) {
       return next(error)
     }
@@ -51,7 +51,7 @@ router.post(
       }
 
       const result = await authService.signIn(email, password, timezone)
-      return res.json(result)
+      return res.json({ token: result.token, user: result.user })
     } catch (error) {
       return next(error)
     }
