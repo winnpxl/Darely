@@ -11,6 +11,11 @@ export default {
         sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', 'sans-serif'],
       },
       colors: {
+        gray: {
+          700: 'hsl(0 0% 17%)',
+          800: 'hsl(0 0% 12%)',
+          900: 'hsl(0 0% 6%)'
+        },
         // Mode-aware colors
         chill: {
           primary: '#60A5FA',
