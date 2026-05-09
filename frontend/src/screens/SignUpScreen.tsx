@@ -171,7 +171,7 @@ export const SignUpScreen: React.FC = () => {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border-0 rounded-lg focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-gray-700 transition-colors text-gray-900 dark:text-white"
-              placeholder="Sanjay Kushwaha"
+              placeholder="Your full name"
               disabled={loading}
             />
           </div>
@@ -185,7 +185,7 @@ export const SignUpScreen: React.FC = () => {
               onChange={(e) => setEmail(e.target.value)}
               onBlur={() => validateEmail(email)}
               className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border-0 rounded-lg focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-gray-700 transition-colors text-gray-900 dark:text-white"
-              placeholder="Sanjay.Kushwaha@gmail.com"
+              placeholder="example@email.com"
               disabled={loading}
             />
             {emailError && (
