@@ -53,7 +53,7 @@ class ErrorService {
         const status = response.status;
         let type = 'server';
         let isRetryable = false;
-        let message = `HTTP ${status}`;
+        const message = `HTTP ${status}`;
         if (status >= 400 && status < 500) {
             type = status === 401 || status === 403 ? 'authentication' : 'validation';
             isRetryable = status === 401; // Retry auth errors (token might refresh)
@@ -102,7 +102,7 @@ class ErrorService {
     /**
      * Get user-friendly error message with mode-aware personality
      */
-    getUserMessage(type, message, status) {
+    getUserMessage(type, _message, status) {
         const mode = this.getCurrentMode();
         switch (type) {
             case 'network':
@@ -197,7 +197,7 @@ class ErrorService {
             stack: error.originalError?.stack,
             timestamp: new Date().toISOString()
         };
-        if (process.env.NODE_ENV === 'development') {
+        if (import.meta.env.DEV) {
             console.error('App Error:', logData);
         }
         else {

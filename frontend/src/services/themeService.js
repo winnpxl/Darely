@@ -31,7 +31,7 @@ class ThemeService {
             document.documentElement.classList.remove('dark');
             document.documentElement.style.colorScheme = 'light';
         }
-        const themeColorMeta = document.querySelector('meta[name=\"theme-color\"]');
+        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
         if (themeColorMeta) {
             themeColorMeta.setAttribute('content', isDark ? '#0F0F0F' : '#FFFFFF');
         }
