@@ -96,7 +96,7 @@ class ErrorService {
     const status = response.status;
     let type: ErrorType = 'server';
     let isRetryable = false;
-    let message = `HTTP ${status}`;
+    const message = `HTTP ${status}`;
 
     if (status >= 400 && status < 500) {
       type = status === 401 || status === 403 ? 'authentication' : 'validation';
@@ -150,7 +150,7 @@ class ErrorService {
   /**
    * Get user-friendly error message with mode-aware personality
    */
-  private getUserMessage(type: ErrorType, message: string, status?: number): string {
+  private getUserMessage(type: ErrorType, _message: string, status?: number): string {
     const mode = this.getCurrentMode();
 
     switch (type) {
@@ -266,7 +266,7 @@ class ErrorService {
       timestamp: new Date().toISOString()
     };
 
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       console.error('App Error:', logData);
     } else {
       // In production, you might want to send to an error reporting service

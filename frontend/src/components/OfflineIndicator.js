@@ -2,6 +2,7 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 export const OfflineIndicator = ({ className = '', showWhenConnecting = true }) => {
     const { isOnline, isConnecting, statusMessage } = useNetworkStatus();
+    const { isOnline, isConnecting } = useNetworkStatus();
     if (isOnline && !isConnecting) {
         return null;
     }

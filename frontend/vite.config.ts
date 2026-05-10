@@ -47,19 +47,6 @@ export default defineConfig({
     })
   ],
   build: {
-    // Code splitting optimization
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          // Vendor chunk for React and related libraries
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          // UI chunk for component libraries
-          ui: ['zustand'],
-          // Utils chunk for utility libraries
-          utils: []
-        }
-      }
-    },
     // Optimize chunk size
     chunkSizeWarningLimit: 1000,
     // Enable source maps for production debugging

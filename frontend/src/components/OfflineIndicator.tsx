@@ -10,7 +10,7 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({
   className = '',
   showWhenConnecting = true 
 }) => {
-  const { isOnline, isConnecting, statusMessage } = useNetworkStatus();
+  const { isOnline, isConnecting } = useNetworkStatus();
 
   if (isOnline && !isConnecting) {
     return null;

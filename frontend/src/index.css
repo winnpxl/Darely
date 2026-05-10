@@ -24,6 +24,14 @@
 }
 
 @layer base {
+  :root {
+    --app-dark-base: 0 0% 6%;
+    --app-dark-surface: 0 0% 12%;
+    --app-dark-elevated: 0 0% 17%;
+    --app-dark-text: 0 0% 95%;
+    --app-dark-muted-text: 0 0% 74%;
+  }
+
   * {
     box-sizing: border-box;
   }
@@ -89,6 +97,11 @@
   .darely-option.selected {
     border-color: var(--mode-primary);
     background: color-mix(in srgb, var(--mode-primary) 16%, var(--bg-secondary));
+  }
+
+  .dark body {
+    background-color: hsl(var(--app-dark-base));
+    color: hsl(var(--app-dark-text));
   }
 }
 

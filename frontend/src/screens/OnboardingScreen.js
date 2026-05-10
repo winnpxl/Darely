@@ -1,68 +1,65 @@
-import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useMemo, useState } from 'react';
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { notificationService } from '../services/notificationService';
-import { userService } from '../services/userService';
-import { useAuthStore } from '../stores/authStore';
-const vibeToMode = {
-    focus: 'chill',
-    chaos: 'chaos',
-    mix: 'wholesome'
-};
-const modeColors = {
-    focus: { primary: '#4ade80', secondary: '#22c55e' },
-    chaos: { primary: '#f43f5e', secondary: '#e11d48' },
-    mix: { primary: '#a78bfa', secondary: '#8b5cf6' }
-};
 export const OnboardingScreen = () => {
+    const [currentScreen, setCurrentScreen] = useState(0);
     const navigate = useNavigate();
-    const { user, setUser } = useAuthStore();
-    const [screen, setScreen] = useState('welcome');
-    const [vibe, setVibe] = useState('mix');
-    const [timePreference, setTimePreference] = useState('some');
     useEffect(() => {
         document.title = 'Darely | Welcome';
     }, []);
-    useEffect(() => {
-        const colors = modeColors[vibe];
-        document.documentElement.style.setProperty('--mode-primary', colors.primary);
-        document.documentElement.style.setProperty('--mode-secondary', colors.secondary);
-    }, [vibe]);
-    const title = useMemo(() => {
-        if (screen === 'welcome')
-            return "Bored? Let's fix that.";
-        if (screen === 'vibe')
-            return 'What kind of trouble are you looking for?';
-        if (screen === 'time')
-            return 'How much time do you have?';
-        return "We'll send you a daily nudge.";
-    }, [screen]);
-    const startApp = async () => {
-        try {
-            const mode = vibeToMode[vibe];
-            const updated = await userService.updatePreferences({ mode });
-            setUser(updated);
+    const screens = [
+        {
+            title: "Welcome to Darely",
+            content: "Every day, you get one dare. Just one. Simple, meaningful, totally doable. Complete it, build your streak, and watch yourself grow.",
+            emoji: "✨"
+        },
+        {
+            title: "Build Your Streak",
+            content: "Complete dares every day to build your streak. Miss a day? No worries, you can always start fresh. The goal is progress, not perfection.",
+            emoji: "🔥"
+        },
+        {
+            title: "Choose Your Vibe",
+            content: "Pick your mode: Chill for relaxed vibes, Chaos for spontaneous energy, or Wholesome for warm encouragement. Switch anytime to match your mood.",
+            emoji: "🎭"
         }
-        catch {
-            // keep onboarding unblocked if preference save fails
+    ];
+    const handleNext = () => {
+        if (currentScreen < screens.length - 1) {
+            setCurrentScreen(currentScreen + 1);
         }
-        if (screen === 'notifications' && notificationService.isSupported()) {
+        else {
+            handleComplete();
+        }
+    };
+    const handlePrevious = () => {
+        if (currentScreen > 0) {
+            setCurrentScreen(currentScreen - 1);
+        }
+    };
+    const handleSkip = () => {
+        navigate('/');
+    };
+    const handleComplete = async () => {
+        // Request notification permission and subscribe if granted
+        if (notificationService.isSupported()) {
             try {
-                await notificationService.requestPermission();
+                const permission = await notificationService.requestPermission();
+                if (permission === 'granted') {
+                    // Subscribe to push notifications
+                    await notificationService.subscribe();
+                }
             }
-            catch {
-                // ignore notification errors
+            catch (error) {
+                console.error('Error setting up notifications:', error);
+                // Continue to app even if notifications fail
             }
         }
         navigate('/');
     };
-    return (_jsxs("div", { className: "darely-shell", children: [_jsx("h1", { className: "text-4xl font-bold leading-tight mb-3", children: title }), screen === 'welcome' && (_jsxs(_Fragment, { children: [_jsx("p", { className: "text-secondary text-lg mb-8", children: "Darely gives you small challenges to shake up your day." }), _jsx("button", { className: "darely-btn darely-btn-primary", onClick: () => setScreen('vibe'), children: "I'm in" })] })), screen === 'vibe' && (_jsxs(_Fragment, { children: [_jsx("p", { className: "text-secondary mb-6", children: "Pick your default mode. You can change this anytime." }), _jsx("div", { className: "grid gap-3 mb-6", children: [
-                            { id: 'focus', emoji: '??', label: 'Make me better' },
-                            { id: 'chaos', emoji: '??', label: 'Make life interesting' },
-                            { id: 'mix', emoji: '??', label: 'Surprise me' }
-                        ].map((option) => (_jsxs("button", { onClick: () => setVibe(option.id), className: `darely-option text-left ${vibe === option.id ? 'selected' : ''}`, children: [_jsx("div", { className: "text-2xl mb-1", children: option.emoji }), _jsx("div", { className: "font-semibold", children: option.label })] }, option.id))) }), _jsx("button", { className: "darely-btn darely-btn-primary", onClick: () => setScreen('time'), children: "Continue" })] })), screen === 'time' && (_jsxs(_Fragment, { children: [_jsx("p", { className: "text-secondary mb-6", children: "We'll tailor challenges to fit your schedule." }), _jsx("div", { className: "grid gap-3 mb-6", children: [
-                            { id: 'quick', emoji: '?', label: 'Quick wins (under 5 mins)' },
-                            { id: 'some', emoji: '??', label: "I've got some time" },
-                            { id: 'any', emoji: '??', label: 'Anything goes' }
-                        ].map((option) => (_jsxs("button", { onClick: () => setTimePreference(option.id), className: `darely-option text-left ${timePreference === option.id ? 'selected' : ''}`, children: [_jsx("div", { className: "text-2xl mb-1", children: option.emoji }), _jsx("div", { className: "font-semibold", children: option.label })] }, option.id))) }), _jsx("button", { className: "darely-btn darely-btn-primary", onClick: () => setScreen('notifications'), children: "Continue" })] })), screen === 'notifications' && (_jsxs("div", { className: "mt-20", children: [_jsx("p", { className: "text-secondary mb-6", children: "Not annoying. Promise." }), _jsx("button", { className: "darely-btn darely-btn-primary mb-3", onClick: startApp, children: "Allow" }), _jsx("button", { className: "darely-btn darely-btn-secondary", onClick: startApp, children: "Skip" })] }))] }));
+    const screen = screens[currentScreen];
+    return (_jsxs("div", { className: "min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col", children: [_jsx("div", { className: "p-4 flex justify-end", children: _jsx("button", { onClick: handleSkip, className: "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 min-h-[44px] min-w-[44px] px-4", children: "Skip" }) }), _jsx("div", { className: "flex-1 flex flex-col items-center justify-center px-6 pb-20", children: _jsxs("div", { className: "text-center max-w-md", children: [_jsx("div", { className: "text-6xl mb-8", children: screen.emoji }), _jsx("h1", { className: "text-3xl font-bold text-gray-900 dark:text-white mb-4", children: screen.title }), _jsx("p", { className: "text-lg text-gray-600 dark:text-gray-300 leading-relaxed", children: screen.content })] }) }), _jsxs("div", { className: "p-6 pb-8", children: [_jsx("div", { className: "flex justify-center gap-2 mb-6", children: screens.map((_, index) => (_jsx("div", { className: `h-2 rounded-full transition-all ${index === currentScreen
+                                ? 'w-8 bg-blue-600 dark:bg-blue-500'
+                                : 'w-2 bg-gray-300 dark:bg-gray-600'}` }, index))) }), _jsxs("div", { className: "flex gap-4", children: [currentScreen > 0 && (_jsx("button", { onClick: handlePrevious, className: "flex-1 min-h-[44px] px-6 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors", children: "Back" })), _jsx("button", { onClick: handleNext, className: `${currentScreen === 0 ? 'w-full' : 'flex-1'} min-h-[44px] px-6 py-3 rounded-lg bg-blue-600 dark:bg-blue-500 text-white font-medium hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors`, children: currentScreen === screens.length - 1 ? 'Get Started' : 'Next' })] })] })] }));
 };
