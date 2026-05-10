@@ -27,10 +27,10 @@ export const ThemeToggle: React.FC = () => {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-gray-900 dark:text-white font-medium mb-1">
+          <h3 className="text-white font-medium mb-1">
             Theme Preference
           </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-secondary">
             Choose your preferred color scheme
           </p>
         </div>
@@ -45,7 +45,7 @@ export const ThemeToggle: React.FC = () => {
         {themeOptions.map((option) => (
           <label
             key={option.value}
-            className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer transition-colors"
+            className="flex items-center gap-3 p-3 rounded-lg border border-[#1a1a1a] bg-[#141414] cursor-pointer transition-colors"
           >
             <input
               type="radio"
@@ -53,13 +53,13 @@ export const ThemeToggle: React.FC = () => {
               value={option.value}
               checked={theme === option.value}
               onChange={() => setTheme(option.value)}
-              className="w-4 h-4 text-blue-600 dark:text-blue-500 border-gray-300 dark:border-gray-600 focus:ring-blue-500 dark:focus:ring-blue-400 focus:ring-2"
+              className="w-4 h-4 border-[#606060]"
             />
             <div className="flex-1">
-              <div className="text-gray-900 dark:text-white font-medium">
+              <div className="text-white font-medium">
                 {option.label}
               </div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">
+              <div className="text-sm text-secondary">
                 {option.description}
               </div>
             </div>

@@ -8,7 +8,6 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { LoadingSpinner } from './components/LoadingSpinner';
 import { storageService } from './services/storageService';
 
-// Lazy load screens for code splitting
 const HomeScreen = lazy(() => import('./screens/HomeScreen').then(module => ({ default: module.HomeScreen })));
 const SignInScreen = lazy(() => import('./screens/SignInScreen').then(module => ({ default: module.SignInScreen })));
 const SignUpScreen = lazy(() => import('./screens/SignUpScreen').then(module => ({ default: module.SignUpScreen })));
@@ -17,22 +16,17 @@ const ProfileScreen = lazy(() => import('./screens/ProfileScreen').then(module =
 const SettingsScreen = lazy(() => import('./screens/SettingsScreen').then(module => ({ default: module.SettingsScreen })));
 const ChallengeDetailScreen = lazy(() => import('./screens/ChallengeDetailScreen').then(module => ({ default: module.ChallengeDetailScreen })));
 
-
-
 function App() {
   const { isAuthenticated, verifyAuth, loading } = useAuthStore();
 
   useEffect(() => {
-    // Initialize storage service
     storageService.init().catch(console.error);
-
     verifyAuth();
   }, [verifyAuth]);
 
-  // Don't render routes until auth check is complete (avoids flash redirect to /signin)
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}>
         <LoadingSpinner size="large" />
       </div>
     );
@@ -42,74 +36,18 @@ function App() {
     <ErrorBoundary>
       <ThemeProvider>
         <BrowserRouter>
-          <Suspense fallback={
-            <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-              <LoadingSpinner size="large" />
-            </div>
-          }>
+          <Suspense fallback={<div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}><LoadingSpinner size="large" /></div>}>
             <Routes>
-              {/* Public routes */}
-              <Route
-                path="/signin"
-                element={
-                  isAuthenticated ? <Navigate to="/" replace /> : <SignInScreen />
-                }
-              />
-              <Route
-                path="/signup"
-                element={
-                  isAuthenticated ? <Navigate to="/" replace /> : <SignUpScreen />
-                }
-              />
-
-              {/* Protected routes */}
-              <Route
-                path="/"
-                element={
-                  <ProtectedRoute>
-                    <HomeScreen />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/onboarding"
-                element={
-                  <ProtectedRoute>
-                    <OnboardingScreen />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <ProtectedRoute>
-                    <ProfileScreen />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <ProtectedRoute>
-                    <SettingsScreen />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/challenge"
-                element={
-                  <ProtectedRoute>
-                    <ChallengeDetailScreen />
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* Catch all */}
+              <Route path="/signin" element={isAuthenticated ? <Navigate to="/" replace /> : <SignInScreen />} />
+              <Route path="/signup" element={isAuthenticated ? <Navigate to="/" replace /> : <SignUpScreen />} />
+              <Route path="/" element={<ProtectedRoute><HomeScreen /></ProtectedRoute>} />
+              <Route path="/onboarding" element={<ProtectedRoute><OnboardingScreen /></ProtectedRoute>} />
+              <Route path="/profile" element={<ProtectedRoute><ProfileScreen /></ProtectedRoute>} />
+              <Route path="/settings" element={<ProtectedRoute><SettingsScreen /></ProtectedRoute>} />
+              <Route path="/challenge" element={<ProtectedRoute><ChallengeDetailScreen /></ProtectedRoute>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
-
-          {/* PWA Update Notification */}
           <UpdateNotification />
         </BrowserRouter>
       </ThemeProvider>
@@ -118,3 +56,5 @@ function App() {
 }
 
 export default App;
+
+

@@ -80,25 +80,25 @@ const DefaultErrorFallback: React.FC<DefaultErrorFallbackProps> = ({ error, onRe
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
+    <div className="darely-shell flex items-center justify-center">
       <div className="text-center max-w-md">
         <div className="text-6xl mb-6 animate-bounce">{getEmoji()}</div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+        <h1 className="text-2xl font-bold text-white mb-4">
           {getTitle()}
         </h1>
-        <p className="text-gray-600 dark:text-gray-300 mb-6">
+        <p className="text-secondary mb-6">
           {error.userMessage}
         </p>
         <div className="flex flex-col gap-3">
           <button
             onClick={onRetry}
-            className="min-h-[44px] px-6 py-3 rounded-lg bg-blue-600 dark:bg-blue-500 text-white font-medium hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors"
+            className="min-h-[44px] px-6 py-3 rounded-lg darely-btn darely-btn-primary"
           >
             {errorService.getRetryButtonText(error)}
           </button>
           <button
             onClick={() => window.location.reload()}
-            className="min-h-[44px] px-6 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            className="min-h-[44px] px-6 py-3 rounded-lg darely-btn darely-btn-secondary"
           >
             Refresh Page
           </button>
@@ -108,7 +108,7 @@ const DefaultErrorFallback: React.FC<DefaultErrorFallbackProps> = ({ error, onRe
             <summary className="cursor-pointer text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
               Error Details (Dev)
             </summary>
-            <pre className="mt-2 p-3 bg-gray-100 dark:bg-gray-800 rounded text-xs overflow-auto">
+            <pre className="mt-2 p-3 bg-[#141414] rounded text-xs overflow-auto">
               {JSON.stringify(error, null, 2)}
             </pre>
           </details>
