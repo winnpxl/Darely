@@ -13,11 +13,9 @@ class ThemeService {
         this.setupSystemListener();
     }
     initializeTheme() {
-        // Check for saved theme preference
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme && ['light', 'dark', 'system'].includes(savedTheme)) {
-            this.currentTheme = savedTheme;
-        }
+        // Force system theme so UI always matches device native theme
+        this.currentTheme = 'system';
+        localStorage.setItem('theme', 'system');
         this.applyTheme();
     }
     setupSystemListener() {
@@ -27,9 +25,15 @@ class ThemeService {
         const isDark = this.getIsDark();
         if (isDark) {
             document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
         }
         else {
             document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
+        }
+        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeColorMeta) {
+            themeColorMeta.setAttribute('content', isDark ? '#0F0F0F' : '#FFFFFF');
         }
     }
     notifyListeners() {
@@ -51,9 +55,10 @@ class ThemeService {
     getTheme() {
         return this.currentTheme;
     }
-    setTheme(theme) {
-        this.currentTheme = theme;
-        localStorage.setItem('theme', theme);
+    setTheme(_theme) {
+        // Keep public API stable but enforce system preference.
+        this.currentTheme = 'system';
+        localStorage.setItem('theme', 'system');
         this.applyTheme();
         this.notifyListeners();
     }

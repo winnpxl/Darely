@@ -1,46 +1,34 @@
 import React from 'react';
 import { useTheme } from '../contexts/ThemeContext';
-import type { Theme } from '../services/themeService';
 
 export const ThemeToggle: React.FC = () => {
-  const { theme, isDark, setTheme, systemPreference } = useTheme();
-
-  const themeOptions: { value: Theme; label: string; description: string }[] = [
-    {
-      value: 'light',
-      label: 'Light',
-      description: 'Always use light theme'
-    },
-    {
-      value: 'dark',
-      label: 'Dark',
-      description: 'Always use dark theme'
-    },
-    {
-      value: 'system',
-      label: 'System',
-      description: `Follow system preference (currently ${systemPreference ? 'dark' : 'light'})`
-    }
-  ];
+  const { isDark, systemPreference } = useTheme();
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
+<<<<<<< HEAD
           <h3 className="text-white font-medium mb-1">
             Theme Preference
           </h3>
           <p className="text-sm text-secondary">
             Choose your preferred color scheme
+=======
+          <h3 className="text-gray-900 dark:text-white font-medium mb-1">
+            Theme
+          </h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Follows your device setting automatically
+>>>>>>> 1f643784341f0f460605ad87753dad965a80b6cb
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-2xl" role="img" aria-label={isDark ? 'dark mode' : 'light mode'}>
-            {isDark ? '🌙' : '☀️'}
-          </span>
-        </div>
+        <span className="text-sm text-gray-600 dark:text-gray-400" aria-label={isDark ? 'dark mode' : 'light mode'}>
+          {isDark ? 'Dark' : 'Light'}
+        </span>
       </div>
 
+<<<<<<< HEAD
       <div className="space-y-2">
         {themeOptions.map((option) => (
           <label
@@ -65,6 +53,15 @@ export const ThemeToggle: React.FC = () => {
             </div>
           </label>
         ))}
+=======
+      <div className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
+        <div className="text-gray-900 dark:text-white font-medium">
+          System
+        </div>
+        <div className="text-sm text-gray-600 dark:text-gray-400">
+          Currently {systemPreference ? 'dark' : 'light'}
+        </div>
+>>>>>>> 1f643784341f0f460605ad87753dad965a80b6cb
       </div>
     </div>
   );

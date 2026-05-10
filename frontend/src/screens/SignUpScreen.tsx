@@ -39,8 +39,13 @@ export const SignUpScreen: React.FC = () => {
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
+<<<<<<< HEAD
               className="w-full rounded-xl px-4 py-3 bg-[#141414] border border-[#1a1a1a] text-white outline-none"
               placeholder="e.g Simon Seek"
+=======
+              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border-0 rounded-lg focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-gray-700 transition-colors text-gray-900 dark:text-white"
+              placeholder="Your full name"
+>>>>>>> 1f643784341f0f460605ad87753dad965a80b6cb
               disabled={loading}
             />
           </div>
@@ -51,8 +56,14 @@ export const SignUpScreen: React.FC = () => {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+<<<<<<< HEAD
               className="w-full rounded-xl px-4 py-3 bg-[#141414] border border-[#1a1a1a] text-white outline-none"
               placeholder="e.g simon@netmail.com"
+=======
+              onBlur={() => validateEmail(email)}
+              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border-0 rounded-lg focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-gray-700 transition-colors text-gray-900 dark:text-white"
+              placeholder="example@email.com"
+>>>>>>> 1f643784341f0f460605ad87753dad965a80b6cb
               disabled={loading}
               required
             />

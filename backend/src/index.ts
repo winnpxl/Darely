@@ -3,7 +3,6 @@ import cors from 'cors'
 import dotenv from 'dotenv'
 import { errorHandler } from './middleware/errorHandler.js'
 import { logger } from './middleware/logger.js'
-import { pool } from './db/index.js'
 import { notificationService } from './services/notificationService.js'
 
 // Load environment variables
@@ -90,3 +89,4 @@ process.on('SIGINT', async () => {
   // SQLite doesn't need explicit connection closing like PostgreSQL
   process.exit(0)
 })
+
