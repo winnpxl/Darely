@@ -20,7 +20,7 @@ class DareService {
       });
 
       if (!response.ok) {
-        const error = await response.json().catch(() => ({ error: 'Failed to fetch today\'s dare' }));
+        await response.json().catch(() => ({ error: 'Failed to fetch today\'s dare' }));
         throw errorService.createError(response, { action: 'getTodaysDare' });
       }
 

@@ -69,7 +69,7 @@ class PerformanceMonitor {
 
     // First Input Delay (FID)
     this.observePerformanceEntry('first-input', (entries) => {
-      const fidEntry = entries[0];
+      const fidEntry = entries[0] as PerformanceEventTiming | undefined;
       if (fidEntry) {
         this.metrics.firstInputDelay = fidEntry.processingStart - fidEntry.startTime;
       }
@@ -112,7 +112,7 @@ class PerformanceMonitor {
    * Log performance metrics
    */
   private logMetrics(): void {
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       console.group('🚀 Performance Metrics');
       console.log('Load Time:', this.metrics.loadTime?.toFixed(2) + 'ms');
       console.log('DOM Content Loaded:', this.metrics.domContentLoaded?.toFixed(2) + 'ms');
@@ -145,7 +145,7 @@ class PerformanceMonitor {
    */
   private reportMetrics(): void {
     // In a real app, you might send these to Google Analytics, DataDog, etc.
-    if (process.env.NODE_ENV === 'production') {
+    if (import.meta.env.PROD) {
       // Example: analytics.track('performance_metrics', this.metrics);
     }
   }
@@ -165,7 +165,7 @@ export function debounce<T extends (...args: any[]) => any>(
   func: T,
   wait: number
 ): (...args: Parameters<T>) => void {
-  let timeout: NodeJS.Timeout;
+  let timeout: ReturnType<typeof setTimeout>;
   
   return (...args: Parameters<T>) => {
     clearTimeout(timeout);
@@ -226,7 +226,7 @@ export function lazyLoadImages(): void {
  */
 export function preloadCriticalResources(): void {
   // Preload critical fonts
-  const fontLinks = [
+  const fontLinks: string[] = [
     // Add any critical fonts here
   ];
 

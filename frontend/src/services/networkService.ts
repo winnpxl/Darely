@@ -7,7 +7,7 @@ type NetworkStatusListener = (isOnline: boolean) => void;
 class NetworkService {
   private listeners: Set<NetworkStatusListener> = new Set();
   private isOnline: boolean = navigator.onLine;
-  private retryTimeouts: Set<NodeJS.Timeout> = new Set();
+  private retryTimeouts: Set<ReturnType<typeof setTimeout>> = new Set();
 
   constructor() {
     this.setupEventListeners();

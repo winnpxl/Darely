@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, afterEach } from 'vitest'
+import { describe, test, expect, afterEach } from 'vitest'
 import * as fc from 'fast-check'
 import * as authService from '../services/authService.js'
 import { query } from '../db/index.js'
@@ -191,3 +191,4 @@ describe('Authentication Property Tests', () => {
     )
   })
 })
+

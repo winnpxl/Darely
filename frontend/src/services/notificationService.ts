@@ -78,7 +78,7 @@ class NotificationService {
       // Create new subscription
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: this.urlBase64ToUint8Array(this.getVapidPublicKey())
+        applicationServerKey: this.urlBase64ToUint8Array(this.getVapidPublicKey()).buffer as BufferSource
       });
 
       return await this.sendSubscriptionToBackend(subscription);
