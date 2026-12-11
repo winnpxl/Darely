@@ -7,13 +7,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 // Create database file in backend directory
-const dbPath = join(__dirname, '../../darely.db');
+const dbPath = process.env.SQLITE_PATH || join(__dirname, '../../darely.db');
 
 // Initialize SQLite database
 export const db = new Database(dbPath);
 
 // Enable foreign keys
 db.pragma('foreign_keys = ON');
+db.pragma('busy_timeout = 5000');
+db.pragma('journal_mode = WAL');
 
 console.log('SQLite database initialized at:', dbPath);
 
@@ -185,113 +187,21 @@ function seedData() {
 initializeSchema();
 
 // Helper function to execute queries (PostgreSQL-compatible interface)
-export async function query(text: string, params?: any[]) {
-  params = params?.map(value => typeof value === "boolean" ? Number(value) : value);
-  const start = Date.now();
-  
-  try {
-    // Convert PostgreSQL-style $1, $2 to SQLite-style ?
-    let sqliteQuery = text.replace(/\$(\d+)/g, '?');
-    
-    // Handle NOW() function (SQLite uses datetime('now'))
-    sqliteQuery = sqliteQuery.replace(/NOW\(\)/gi, "datetime('now')");
-    
-    console.log('Original query:', text.substring(0, 100));
-    console.log('SQLite query:', sqliteQuery.substring(0, 100));
-    
-    // Handle RETURNING clause (SQLite doesn't support it directly)
-    // Use dotall flag (s) to match across newlines
-    const returningMatch = sqliteQuery.match(/RETURNING\s+([\s\S]+?)(?:;|$)/i);
-    const hasReturning = returningMatch !== null;
-    
-    console.log('Has RETURNING:', hasReturning, returningMatch?.[1]?.substring(0, 50));
-    
-    if (hasReturning) {
-      // Remove RETURNING clause (match across newlines)
-      sqliteQuery = sqliteQuery.replace(/RETURNING\s+[\s\S]+?(?:;|$)/i, '');
-      
-      // Handle INSERT with RETURNING
-      if (sqliteQuery.trim().toUpperCase().startsWith('INSERT')) {
-        console.log('Processing INSERT with RETURNING');
-        
-        // Execute INSERT
-        const stmt = db.prepare(sqliteQuery);
-        const info = params ? stmt.run(...params) : stmt.run();
-        
-        console.log('INSERT info:', info);
-        
-        const tableName = sqliteQuery.match(/INTO\s+(\w+)/i)?.[1];
-        
-        // Clean up the RETURNING columns
-        const returningColumns = returningMatch[1].trim().replace(/\s+/g, ' ');
-        
-        // Use rowid to be safe and independent of column names
-        const selectQuery = `SELECT ${returningColumns} FROM ${tableName} WHERE rowid = ?`;
-        
-        console.log('INSERT with RETURNING:', { rowid: info.lastInsertRowid, tableName, selectQuery });
-        
-        const selectStmt = db.prepare(selectQuery);
-        const row = selectStmt.get(info.lastInsertRowid);
-        
-        console.log('Retrieved row:', row);
-        
-        const duration = Date.now() - start;
-        console.log('Executed INSERT with RETURNING', { duration, rows: 1 });
-        
-        return { rows: row ? [row] : [], rowCount: row ? 1 : 0 };
-      }
-      
-      // Handle UPDATE with RETURNING
-      if (sqliteQuery.trim().toUpperCase().startsWith('UPDATE')) {
-        const stmt = db.prepare(sqliteQuery);
-        const info = params ? stmt.run(...params) : stmt.run();
-        
-        // For UPDATE, we need to query the updated rows
-        const tableName = sqliteQuery.match(/UPDATE\s+(\w+)/i)?.[1];
-        const whereClause = sqliteQuery.match(/WHERE\s+(.+?)(?:;|$)/i)?.[1] || '1=1';
-        
-        const selectQuery = `SELECT ${returningMatch[1]} FROM ${tableName} WHERE ${whereClause}`;
-        
-        // Count how many placeholders are in the SELECT query (which comes from the WHERE clause)
-        const placeholderCount = (selectQuery.match(/\?/g) || []).length;
-        
-        console.log('UPDATE with RETURNING:', { tableName, placeholderCount, selectQuery });
-        
-        const selectStmt = db.prepare(selectQuery);
-        // Slice exactly the number of parameters needed for the WHERE clause
-        const rows = params && placeholderCount > 0 
-          ? selectStmt.all(...params.slice(-placeholderCount)) 
-          : selectStmt.all();
-        
-        const duration = Date.now() - start;
-        console.log('Executed UPDATE with RETURNING', { duration, rows: rows.length });
-        
-        return { rows, rowCount: info.changes };
-      }
-    }
-    
-    // Determine if it's a SELECT query
-    const isSelect = sqliteQuery.trim().toUpperCase().startsWith('SELECT');
-    
-    let result;
-    if (isSelect) {
-      const stmt = db.prepare(sqliteQuery);
-      const rows = params ? stmt.all(...params) : stmt.all();
-      result = { rows, rowCount: rows.length };
-    } else {
-      const stmt = db.prepare(sqliteQuery);
-      const info = params ? stmt.run(...params) : stmt.run();
-      result = { rows: [], rowCount: info.changes };
-    }
-    
-    const duration = Date.now() - start;
-    console.log('Executed query', { text: sqliteQuery.substring(0, 50), duration, rows: result.rowCount });
-    
-    return result;
-  } catch (error) {
-    console.error('Query error:', error);
-    throw error;
+export async function query(text: string, params: any[] = []) {
+  const values: any[] = [];
+  const sql = text.replace(/\$(\d+)/g, (_match, index) => {
+    const value = params[Number(index) - 1];
+    values.push(typeof value === 'boolean' ? Number(value) : value);
+    return '?';
+  }).replace(/NOW\(\)/gi, "datetime('now')");
+  const bindings = /\$\d+/.test(text) ? values : params.map(value => typeof value === 'boolean' ? Number(value) : value);
+  const statement = db.prepare(sql);
+  if (statement.reader) {
+    const rows = statement.all(...bindings);
+    return { rows, rowCount: rows.length };
   }
+  const result = statement.run(...bindings);
+  return { rows: [], rowCount: result.changes };
 }
 
 // Helper function for transactions

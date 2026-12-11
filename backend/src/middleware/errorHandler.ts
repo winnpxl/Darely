@@ -38,6 +38,8 @@ export function errorHandler(
     userId: (req as any).userId,
   })
 
+  if (err instanceof SyntaxError && 'body' in err) return res.status(400).json({ error: 'Invalid JSON request body' })
+
   // Send appropriate response based on error type
   if (err instanceof ValidationError) {
     return res.status(400).json({ error: err.message })

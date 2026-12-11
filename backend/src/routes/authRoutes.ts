@@ -8,7 +8,8 @@ const router = Router()
 // Rate limiter: max 10 auth attempts per 15 minutes per IP
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 30,
+  skipSuccessfulRequests: true,
   message: { error: 'Too many attempts. Please try again in 15 minutes.' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -20,7 +21,7 @@ router.post(
   authLimiter,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { email, password, timezone } = req.body
+      const { email, password, timezone } = (req.body || {})
 
       if (!email || !password) {
         return res
@@ -42,7 +43,7 @@ router.post(
   authLimiter,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { email, password, timezone } = req.body
+      const { email, password, timezone } = (req.body || {})
 
       if (!email || !password) {
         return res
