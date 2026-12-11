@@ -66,3 +66,7 @@ export interface PushSubscription {
     auth: string;
   };
 }
+
+export interface DareHistoryEntry {
+ id: string; dareId: string; dareText: string; category: string; assignedDate: string; completedAt: string; mode: Mode;
+}

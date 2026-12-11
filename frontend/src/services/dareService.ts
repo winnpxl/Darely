@@ -1,4 +1,4 @@
-import type { Dare, DareLog, CompletionResult } from '../types';
+import type { Dare, DareHistoryEntry, CompletionResult } from '../types';
 import { storageService } from './storageService';
 import { errorService } from './errorService';
 
@@ -96,7 +96,7 @@ class DareService {
     }
   }
 
-  async getDareHistory(limit: number = 20, offset: number = 0): Promise<{ history: DareLog[]; total: number }> {
+  async getDareHistory(limit: number = 20, offset: number = 0): Promise<{ history: DareHistoryEntry[]; total: number }> {
     try {
       const response = await fetch(
         `${API_BASE}/users/history?limit=${limit}&offset=${offset}`,

@@ -13,7 +13,8 @@ export default defineConfig({
         name: 'Darely',
         short_name: 'Darely',
         description: 'Daily dare challenges to break routine',
-        theme_color: '#000000',
+        theme_color: '#f8f7f2',
+        background_color: '#f8f7f2',
         icons: [
           {
             src: 'pwa-192x192.png',

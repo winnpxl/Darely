@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useEffect, Suspense, lazy } from 'react';
+import { useEffect, useState, Suspense, lazy } from 'react';
 import { useAuthStore } from './stores/authStore';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -20,19 +20,21 @@ const ChallengeDetailScreen = lazy(() => import('./screens/ChallengeDetailScreen
 
 
 function App() {
-  const { isAuthenticated, verifyAuth, loading } = useAuthStore();
+  const { isAuthenticated, verifyAuth } = useAuthStore();
+
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     // Initialize storage service
     storageService.init().catch(console.error);
 
-    verifyAuth();
+    void verifyAuth().finally(() => setChecking(false));
   }, [verifyAuth]);
 
   // Don't render routes until auth check is complete (avoids flash redirect to /signin)
-  if (loading) {
+  if (checking) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <LoadingSpinner size="large" />
       </div>
     );
@@ -43,7 +45,7 @@ function App() {
       <ThemeProvider>
         <BrowserRouter>
           <Suspense fallback={
-            <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+            <div className="min-h-screen flex items-center justify-center">
               <LoadingSpinner size="large" />
             </div>
           }>

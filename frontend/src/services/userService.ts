@@ -23,6 +23,7 @@ export const userService = {
       throw new Error(errorData.error || 'Failed to update preferences');
     }
 
-    return response.json();
+    const data = await response.json();
+    return data.user;
   },
 };

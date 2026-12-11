@@ -186,6 +186,7 @@ initializeSchema();
 
 // Helper function to execute queries (PostgreSQL-compatible interface)
 export async function query(text: string, params?: any[]) {
+  params = params?.map(value => typeof value === "boolean" ? Number(value) : value);
   const start = Date.now();
   
   try {

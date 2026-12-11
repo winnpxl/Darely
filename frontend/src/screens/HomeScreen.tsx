@@ -1,116 +1,25 @@
-import { Hand, Flame, Shuffle, Home, User } from 'kubai-icons-react';
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Flame, Shuffle, Sparkles, Target, Zap, Heart, CircleCheck } from 'kubai-icons-react';
 import { useDareStore } from '../stores/dareStore';
 import { useAuthStore } from '../stores/authStore';
 import { userService } from '../services/userService';
+import { Page, Notice } from '../components/ProductUI';
 import type { Mode } from '../types';
-
-type Vibe = 'focus' | 'chaos' | 'mix';
-const vibeToMode: Record<Vibe, Mode> = { focus: 'chill', chaos: 'chaos', mix: 'wholesome' };
-const modeToVibe: Record<Mode, Vibe> = { chill: 'focus', chaos: 'chaos', wholesome: 'mix' };
-const modeColors: Record<Vibe, { primary: string; secondary: string }> = {
-  focus: { primary: '#4ade80', secondary: '#22c55e' },
-  chaos: { primary: '#f43f5e', secondary: '#e11d48' },
-  mix: { primary: '#a78bfa', secondary: '#8b5cf6' }
-};
-
-export const HomeScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const { currentDare, isLoading, isSpinning, error, fetchTodaysDare, spin } = useDareStore();
-  const { user, setUser } = useAuthStore();
-  const [vibe, setVibe] = useState<Vibe>('mix');
-
-  useEffect(() => {
-    document.title = 'Darely';
-    fetchTodaysDare();
-  }, [fetchTodaysDare]);
-
-  useEffect(() => {
-    if (user?.currentMode) setVibe(modeToVibe[user.currentMode]);
-  }, [user?.currentMode]);
-
-  useEffect(() => {
-    const colors = modeColors[vibe];
-    document.documentElement.style.setProperty('--mode-primary', colors.primary);
-    document.documentElement.style.setProperty('--mode-secondary', colors.secondary);
-  }, [vibe]);
-
-  const handleModeChange = async (nextVibe: Vibe) => {
-    setVibe(nextVibe);
-    const mode = vibeToMode[nextVibe];
-    if (!user) return;
-    try {
-      const updated = await userService.updatePreferences({ mode });
-      setUser(updated);
-      await fetchTodaysDare();
-    } catch {
-      // leave current UI state; existing dare still usable
-    }
-  };
-
-  const handleSpin = async () => {
-    await spin();
-  };
-
-  const handleSkip = async () => {
-    await spin();
-  };
-
-  const insight = useMemo(() => {
-    if (vibe === 'chaos') return "You've been a little chaotic lately";
-    if (vibe === 'focus') return 'Locked in. Keep that energy.';
-    return 'Balanced mode. Unexpected wins ahead.';
-  }, [vibe]);
-
-  if (isLoading) return <div className="darely-shell"><p className="text-secondary">Loading your dare...</p></div>;
-  if (error) return <div className="darely-shell"><p>{error.userMessage}</p></div>;
-
-  return (
-    <div className="darely-shell">
-      <div className="mb-8">
-        <div className="text-2xl font-semibold mb-1">Hey {user?.email?.split('@')[0] || 'there'} <Hand size={24} className="inline-block align-middle shrink-0" aria-hidden="true" /></div>
-        <div className="text-secondary mb-3">Ready for today?</div>
-        <div className="inline-flex items-center gap-2 bg-[#141414] rounded-full px-4 py-2">
-          <Flame size={20} className="inline-block align-middle shrink-0" aria-hidden="true" />
-          <span className="font-bold">{user?.currentStreak || 0}</span>
-          <span className="text-secondary text-sm">days. Don't break it.</span>
-        </div>
-      </div>
-
-      {currentDare && (
-        <div className="darely-card mb-5">
-          <div className="text-xs uppercase tracking-widest text-tertiary mb-2">Today's Dare</div>
-          <div className="text-2xl font-semibold leading-snug mb-4">{currentDare.text}</div>
-          <div className="flex gap-2 mb-4">
-            <span className="px-3 py-1 rounded-full text-xs bg-white/10">{vibe.toUpperCase()}</span>
-            <span className="px-3 py-1 rounded-full text-xs bg-white/10">Daily</span>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <button className="darely-btn darely-btn-primary" onClick={() => navigate('/challenge')}>Let's do this</button>
-            <button className="darely-btn darely-btn-secondary" onClick={handleSkip} disabled={isSpinning}>Not today</button>
-          </div>
-        </div>
-      )}
-
-      <div className="bg-[#141414] rounded-full p-1 flex gap-1 mb-5">
-        {(['focus', 'chaos', 'mix'] as Vibe[]).map((option) => (
-          <button key={option} onClick={() => handleModeChange(option)} className={`flex-1 py-2 rounded-full font-semibold ${vibe === option ? 'text-black' : 'text-secondary'}`} style={vibe === option ? { background: 'var(--mode-primary)' } : undefined}>
-            {option[0].toUpperCase() + option.slice(1)}
-          </button>
-        ))}
-      </div>
-
-      <button className="w-full rounded-2xl p-5 border-2 border-dashed font-semibold mb-4" style={{ borderColor: 'var(--mode-primary)', background: '#141414' }} onClick={handleSpin} disabled={isSpinning}>
-        {isSpinning ? 'Spinning...' : <><Shuffle size={20} className="inline-block align-middle shrink-0" aria-hidden="true" /> Give me something</>}
-      </button>
-
-      <div className="text-secondary text-center text-sm italic">{insight}</div>
-
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] p-3 bg-[#141414] border-t border-[#1a1a1a] flex justify-around">
-        <button aria-label="Home" aria-current="page" className="text-xl p-2" style={{ color: 'var(--mode-primary)' }}><Home size={24} className="inline-block align-middle shrink-0" aria-hidden="true" /></button>
-        <button aria-label="Profile" className="text-xl p-2 text-tertiary" onClick={() => navigate('/profile')}><User size={24} className="inline-block align-middle shrink-0" aria-hidden="true" /></button>
-      </div>
-    </div>
-  );
+const moods=[{id:'chill' as Mode,label:'Focus',Icon:Target,copy:'A small step toward a better you.'},{id:'chaos' as Mode,label:'Chaos',Icon:Zap,copy:'A little spontaneity goes a long way.'},{id:'wholesome' as Mode,label:'Mix',Icon:Sparkles,copy:'Good things happen outside the routine.'}];
+export const HomeScreen=()=>{
+ const navigate=useNavigate();const {user,setUser}=useAuthStore();const {currentDare,isLoading,isSpinning,error,fetchTodaysDare,spin}=useDareStore();const [changing,setChanging]=useState(false);const [modeError,setModeError]=useState('');
+ useEffect(()=>{document.title='Today · Darely';void fetchTodaysDare();},[fetchTodaysDare]);
+ const mood=moods.find(m=>m.id===user?.currentMode)||moods[2];
+ async function change(mode:Mode){if(changing||mode===user?.currentMode)return;setChanging(true);setModeError('');try{setUser(await userService.updatePreferences({mode}));await fetchTodaysDare();}catch{setModeError('We couldn’t change your vibe. Please try again.');}finally{setChanging(false);}}
+ const completed=user?.lastActiveDate===new Date().toLocaleDateString('en-CA');
+ const name=user?.email.split('@')[0]||'friend';
+ return <Page eyebrow={new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}).toUpperCase()} title={`Hey, ${name}.`} description="A fresh day. A small dare. A story worth telling.">
+ {(modeError||error)&&<Notice retry={()=>{setModeError('');void fetchTodaysDare();}}>{modeError||error?.userMessage}</Notice>}
+ <div className="dashboard-grid"><div>{isLoading&&!currentDare?<div className="skeleton" role="status" aria-label="Loading today’s dare"/>:<section className={`hero-dare ${mood.label.toLowerCase()}`}><div className="hero-meta"><mood.Icon size={17}/> YOUR DAILY DARE <span className="pill">{mood.label} mode</span></div><Sparkles className="hero-decoration" size={190}/><h2>{currentDare?.text||'A little adventure is on its way.'}</h2><p>{completed?'You’ve already made today count. Want another little adventure?':'No grand plans needed. Just a little curiosity and the courage to begin.'}</p><div className="hero-actions"><button className="btn btn-primary" disabled={!currentDare||isLoading||isSpinning} onClick={()=>navigate('/challenge')}>{completed?'Keep exploring':'I’m in. Let’s do it.'}<ArrowRight size={18}/></button><button className="btn btn-secondary" disabled={isSpinning||isLoading||changing} onClick={()=>void spin()}>{isSpinning?'Finding one…':'Another dare'}</button></div></section>}
+ <div className="shuffle-row"><div><h3>Not quite your thing?</h3><p>There’s more than one way to shake up today.</p></div><button className="icon-button" aria-label="Find another dare" disabled={isSpinning||isLoading||changing} onClick={()=>void spin()}><Shuffle size={21}/></button></div></div>
+ <aside className="side-stack"><section className="panel streak-panel"><div className="streak-head"><span className="section-label">A little consistency</span><Flame size={22} color="#b08047"/></div><div className="streak-number">{user?.currentStreak||0}<span>day streak</span></div><p className="small-copy">{completed?'Today is in the books. Nice work.':'One small dare keeps the momentum going.'}</p><div className="week">{Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const today=i===6;return <div className={`day ${today?'today':''} ${today&&completed?'done':''}`} key={i}><span>{today&&completed?<CircleCheck size={16}/>:d.getDate()}</span>{d.toLocaleDateString('en-US',{weekday:'narrow'})}</div>;})}</div></section>
+ <section className="panel"><div className="mood-title"><h3>Your kind of day</h3><span className="pill">You choose</span></div><div className="mood-options" aria-label="Choose your dare mode">{moods.map(m=><button key={m.id} onClick={()=>void change(m.id)} aria-pressed={m.id===mood.id} disabled={changing||isSpinning||isLoading}><m.Icon size={22}/>{m.label}</button>)}</div><p className="mood-note" role="status">{changing?'Finding your new rhythm…':mood.copy}</p></section></aside></div>
+ <div className="section-row"><h2>Little things. Real change.</h2><Link to="/profile" className="text-button">Your journey <span aria-hidden="true">↗</span></Link></div><div className="principles">{[{Icon:Target,title:'Start small',text:'A little action beats a perfect plan.'},{Icon:Zap,title:'Follow your curiosity',text:'The best stories start with “why not?”'},{Icon:Heart,title:'Make it yours',text:'Your pace. Your vibe. Your kind of growth.'}].map(p=><article className="principle" key={p.title}><p.Icon size={25} color="#92729f"/><div><h3>{p.title}</h3><p>{p.text}</p></div></article>)}</div>
+ </Page>;
 };

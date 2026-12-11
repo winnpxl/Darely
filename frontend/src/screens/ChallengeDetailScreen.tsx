@@ -1,99 +1,14 @@
-import { Trophy, Flame } from 'kubai-icons-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowRight, CircleCheck, Flame, Trophy, Sparkles, Share, Copy } from 'kubai-icons-react';
+import { Page, Notice } from '../components/ProductUI';
 import { useDareStore } from '../stores/dareStore';
 import { useAuthStore } from '../stores/authStore';
-import { ShareButton } from '../components/ShareButton';
-import type { Mode } from '../types';
-
-const modeToVibeLabel: Record<Mode, string> = {
-  chill: 'Focus',
-  chaos: 'Chaos',
-  wholesome: 'Mix'
-};
-
-export const ChallengeDetailScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const { currentDare, isCompleting, fetchTodaysDare, complete } = useDareStore();
-  const { user, setUser } = useAuthStore();
-  const [phase, setPhase] = useState<'preview'|'active'|'done'>('preview');
-  const [checked, setChecked] = useState<boolean[]>([false, false, false]);
-  const [newStreak, setNewStreak] = useState(0);
-
-  useEffect(() => {
-    document.title = 'Darely | Challenge';
-    if (!currentDare) fetchTodaysDare();
-  }, [currentDare, fetchTodaysDare]);
-
-  const mode = user?.currentMode || 'wholesome';
-
-  const shareText = useMemo(() => {
-    if (!currentDare) return '';
-    return `I just completed a Darely challenge: '${currentDare.text}' — ${newStreak || user?.currentStreak || 0}-day streak`;
-  }, [currentDare, newStreak, user?.currentStreak]);
-
-  const handleComplete = async () => {
-    if (!currentDare || !user) return;
-    const result = await complete(currentDare.id);
-    setUser({
-      ...user,
-      currentStreak: result.streak,
-      longestStreak: result.longestStreak || user.longestStreak,
-      totalCompletions: user.totalCompletions + 1,
-      lastActiveDate: new Date().toISOString().split('T')[0]
-    });
-    setNewStreak(result.streak);
-    setPhase('done');
-  };
-
-  if (!currentDare) return <div className="darely-shell"><p className="text-secondary">Loading challenge...</p></div>;
-
-  return (
-    <div className="darely-shell">
-      {phase === 'preview' && (
-        <div className="mt-16">
-          <div className="darely-card text-center mb-6">
-            <div className="text-3xl font-bold leading-snug mb-3">{currentDare.text}</div>
-            <div className="text-secondary">It sounds small, but it changes how people see you.</div>
-          </div>
-          <button className="darely-btn darely-btn-primary mb-3" onClick={() => setPhase('active')}>Start</button>
-          <button className="darely-btn darely-btn-secondary" onClick={() => navigate('/')}>Maybe later</button>
-        </div>
-      )}
-
-      {phase === 'active' && (
-        <div className="mt-8">
-          <h2 className="text-3xl font-bold mb-4">Your challenge</h2>
-          <div className="grid gap-3 mb-6">
-            {['Start now', 'Stay present while doing it', 'Wrap up and reflect'].map((item, idx) => (
-              <button key={item} className="darely-option flex items-center gap-3" onClick={() => setChecked(prev => prev.map((v, i) => i === idx ? !v : v))}>
-                <span className={`w-6 h-6 rounded-full border-2 inline-block ${checked[idx] ? 'bg-[var(--mode-primary)] border-[var(--mode-primary)]' : 'border-[#606060]'}`}></span>
-                <span>{item}</span>
-              </button>
-            ))}
-          </div>
-          <button className="darely-btn darely-btn-primary" onClick={handleComplete} disabled={isCompleting}>{isCompleting ? 'Completing...' : 'Done'}</button>
-        </div>
-      )}
-
-      {phase === 'done' && (
-        <div className="mt-10">
-          <div className="text-center mb-6">
-            <div className="mb-3"><Trophy size={64} className="inline-block align-middle shrink-0" aria-hidden="true" /></div>
-            <div className="text-3xl font-bold mb-2">You did it. Not bad.</div>
-            <div className="text-xl font-semibold" style={{ color: 'var(--mode-primary)' }}><Flame size={24} className="inline-block align-middle shrink-0" aria-hidden="true" /> {newStreak} day streak</div>
-          </div>
-
-          <div className="darely-card mb-5" style={{ borderLeft: '4px solid var(--mode-primary)' }}>
-            <div className="mb-4">{shareText}</div>
-            <ShareButton dareText={currentDare.text} streak={newStreak} mode={mode} isCompleted={true} variant="primary" className="w-full" />
-          </div>
-
-          <button className="darely-btn darely-btn-secondary mb-3" onClick={() => navigate('/')}>Run it again</button>
-          <button className="darely-btn" style={{ background: 'transparent', color: 'var(--text-secondary)' }} onClick={() => navigate('/')}>I'm good</button>
-          <div className="text-center text-secondary mt-4 text-sm">Mode: {modeToVibeLabel[mode]}</div>
-        </div>
-      )}
-    </div>
-  );
+export const ChallengeDetailScreen=()=>{
+ const {currentDare,isLoading,isCompleting,error,fetchTodaysDare,complete}=useDareStore();const {user,setUser}=useAuthStore();const navigate=useNavigate();const [phase,setPhase]=useState<'preview'|'active'|'done'>('preview');const [checked,setChecked]=useState([false,false,false]);const [streak,setStreak]=useState(0);const [feedback,setFeedback]=useState('');
+ useEffect(()=>{document.title='Your next little adventure · Darely';if(!currentDare)void fetchTodaysDare();},[currentDare,fetchTodaysDare]);
+ async function finish(){if(!currentDare||!user||isCompleting)return;try{const result=await complete(currentDare.id);setUser({...user,currentStreak:result.streak,longestStreak:result.longestStreak,totalCompletions:user.totalCompletions+1,lastActiveDate:new Date().toLocaleDateString('en-CA')});setStreak(result.streak);setPhase('done');}catch{/* Store provides the error and retry state. */}}
+ async function share(){if(!currentDare)return;const text=`I made today a little different: ${currentDare.text} — ${streak} day streak on Darely.`;try{if(navigator.share){await navigator.share({title:'A little win, with Darely',text});setFeedback('Your little win, shared.');}else{await navigator.clipboard.writeText(text);setFeedback('Copied. Your little win is ready to share.');}}catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))setFeedback('Sharing didn’t work. Please try again.');}}
+ return <Page back eyebrow={phase==='done'?'A LITTLE WIN WORTH KEEPING':'ONE SMALL STEP'} title={phase==='done'?undefined:phase==='preview'?'This one’s for you.':'You’ve got this.'} description={phase==='preview'?'A small invitation to do today a little differently.':phase==='active'?'Take your time. Be present. Make it your own.':undefined}><div className="challenge-wrap">{error&&<Notice retry={()=>void fetchTodaysDare()}>{error.userMessage}</Notice>}{isLoading&&!currentDare?<div className="skeleton" role="status" aria-label="Loading challenge"/>:!currentDare?<Notice retry={()=>void fetchTodaysDare()}>Your dare couldn’t be loaded.</Notice>:phase==='done'?<div className="completion"><div className="completion-medal"><Trophy size={60}/></div><div className="eyebrow">LOOK AT YOU, DOING THE THING.</div><h1>Small dare.<br/>Real good feeling.</h1><p className="lede">You showed up for yourself today.<br/>That’s something worth celebrating.</p><div className="completion-streak"><Flame size={22}/>{streak} day{streak===1?'':'s'} of making it count</div><div className="panel" style={{textAlign:'left',marginBottom:22}}><div className="section-label">YOUR LITTLE WIN</div><h3 style={{marginTop:14,lineHeight:1.5}}>{currentDare.text}</h3><button className="btn btn-secondary btn-full" style={{marginTop:22}} onClick={()=>void share()}>{typeof navigator.share==='function'?<Share size={18}/>:<Copy size={18}/>}Share the good feeling</button>{feedback&&<p className="small-copy" role="status" style={{marginTop:12}}>{feedback}</p>}</div><button className="btn btn-primary btn-full" onClick={()=>navigate('/')}>Back to my day<ArrowRight size={18}/></button></div>:<><section className="challenge-main"><span className="pill"><Sparkles size={14}/> {currentDare.mode==='chill'?'Focus':currentDare.mode==='chaos'?'Chaos':'Mix'} mode</span><h2>{currentDare.text}</h2><p>{currentDare.detailText||'There’s no perfect way to do this. Give it an honest try and see where it takes you.'}</p></section>{phase==='active'&&<><div className="section-label">A LITTLE GUIDANCE, IF YOU NEED IT</div><div className="checklist">{['Make a little space. Start when you’re ready.','Be here for it. Notice how it feels.','Take a breath. You tried something new.'].map((text,i)=><button key={text} className="check-item" aria-pressed={checked[i]} onClick={()=>setChecked(checked.map((v,j)=>j===i?!v:v))}><span className="check-dot"><CircleCheck size={19}/></span>{text}</button>)}</div><p className="small-copy" style={{marginBottom:22}}>These are gentle prompts, not a checklist you need to pass.</p></>}
+ <button className="btn btn-primary btn-full" disabled={isCompleting} onClick={()=>phase==='preview'?setPhase('active'):void finish()}>{isCompleting?'Saving your little win…':phase==='preview'?'Let’s give it a go':'I did it'}{phase==='preview'?<ArrowRight size={18}/>:<CircleCheck size={18}/>}</button><button className="btn btn-ghost btn-full" disabled={isCompleting} onClick={()=>navigate('/')}>{phase==='preview'?'Not right now':'Save it for another moment'}</button></>}</div></Page>;
 };
