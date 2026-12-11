@@ -1,3 +1,4 @@
+import { Hand, Flame, Shuffle, Home, User } from 'kubai-icons-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDareStore } from '../stores/dareStore';
@@ -68,10 +69,10 @@ export const HomeScreen: React.FC = () => {
   return (
     <div className="darely-shell">
       <div className="mb-8">
-        <div className="text-2xl font-semibold mb-1">Hey {user?.email?.split('@')[0] || 'there'} ??</div>
+        <div className="text-2xl font-semibold mb-1">Hey {user?.email?.split('@')[0] || 'there'} <Hand size={24} className="inline-block align-middle shrink-0" aria-hidden="true" /></div>
         <div className="text-secondary mb-3">Ready for today?</div>
         <div className="inline-flex items-center gap-2 bg-[#141414] rounded-full px-4 py-2">
-          <span>??</span>
+          <Flame size={20} className="inline-block align-middle shrink-0" aria-hidden="true" />
           <span className="font-bold">{user?.currentStreak || 0}</span>
           <span className="text-secondary text-sm">days. Don't break it.</span>
         </div>
@@ -101,14 +102,14 @@ export const HomeScreen: React.FC = () => {
       </div>
 
       <button className="w-full rounded-2xl p-5 border-2 border-dashed font-semibold mb-4" style={{ borderColor: 'var(--mode-primary)', background: '#141414' }} onClick={handleSpin} disabled={isSpinning}>
-        {isSpinning ? 'Spinning...' : '?? Give me something'}
+        {isSpinning ? 'Spinning...' : <><Shuffle size={20} className="inline-block align-middle shrink-0" aria-hidden="true" /> Give me something</>}
       </button>
 
       <div className="text-secondary text-center text-sm italic">{insight}</div>
 
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] p-3 bg-[#141414] border-t border-[#1a1a1a] flex justify-around">
-        <button className="text-xl p-2" style={{ color: 'var(--mode-primary)' }}>??</button>
-        <button className="text-xl p-2 text-tertiary" onClick={() => navigate('/profile')}>??</button>
+        <button aria-label="Home" aria-current="page" className="text-xl p-2" style={{ color: 'var(--mode-primary)' }}><Home size={24} className="inline-block align-middle shrink-0" aria-hidden="true" /></button>
+        <button aria-label="Profile" className="text-xl p-2 text-tertiary" onClick={() => navigate('/profile')}><User size={24} className="inline-block align-middle shrink-0" aria-hidden="true" /></button>
       </div>
     </div>
   );

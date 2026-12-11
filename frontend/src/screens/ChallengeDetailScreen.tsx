@@ -1,3 +1,4 @@
+import { Trophy, Flame } from 'kubai-icons-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDareStore } from '../stores/dareStore';
@@ -28,7 +29,7 @@ export const ChallengeDetailScreen: React.FC = () => {
 
   const shareText = useMemo(() => {
     if (!currentDare) return '';
-    return `I just completed a Darely challenge: '${currentDare.text}' ?? ${newStreak || user?.currentStreak || 0}-day streak`;
+    return `I just completed a Darely challenge: '${currentDare.text}' — ${newStreak || user?.currentStreak || 0}-day streak`;
   }, [currentDare, newStreak, user?.currentStreak]);
 
   const handleComplete = async () => {
@@ -78,9 +79,9 @@ export const ChallengeDetailScreen: React.FC = () => {
       {phase === 'done' && (
         <div className="mt-10">
           <div className="text-center mb-6">
-            <div className="text-7xl mb-3">??</div>
+            <div className="mb-3"><Trophy size={64} className="inline-block align-middle shrink-0" aria-hidden="true" /></div>
             <div className="text-3xl font-bold mb-2">You did it. Not bad.</div>
-            <div className="text-xl font-semibold" style={{ color: 'var(--mode-primary)' }}>?? {newStreak} day streak</div>
+            <div className="text-xl font-semibold" style={{ color: 'var(--mode-primary)' }}><Flame size={24} className="inline-block align-middle shrink-0" aria-hidden="true" /> {newStreak} day streak</div>
           </div>
 
           <div className="darely-card mb-5" style={{ borderLeft: '4px solid var(--mode-primary)' }}>

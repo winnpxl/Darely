@@ -1,3 +1,4 @@
+import { CircleAlert } from 'kubai-icons-react';
 import React, { Component, ReactNode } from 'react';
 import { errorService, AppError } from '../services/errorService';
 
@@ -63,13 +64,6 @@ interface DefaultErrorFallbackProps {
 const DefaultErrorFallback: React.FC<DefaultErrorFallbackProps> = ({ error, onRetry }) => {
   const mode = getCurrentMode();
   
-  const getEmoji = () => {
-    switch (mode) {
-      case 'chaos': return '💥';
-      case 'wholesome': return '🌈';
-      default: return '😕';
-    }
-  };
 
   const getTitle = () => {
     switch (mode) {
@@ -82,7 +76,7 @@ const DefaultErrorFallback: React.FC<DefaultErrorFallbackProps> = ({ error, onRe
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
       <div className="text-center max-w-md">
-        <div className="text-6xl mb-6 animate-bounce">{getEmoji()}</div>
+        <div className="text-6xl mb-6 animate-bounce"><CircleAlert size={56} className="inline-block" aria-hidden="true" /></div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
           {getTitle()}
         </h1>

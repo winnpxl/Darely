@@ -1,3 +1,4 @@
+import { Flame, Trophy, Star } from 'kubai-icons-react';
 import React, { useEffect, useState } from 'react';
 import { Mode } from '../types';
 
@@ -40,22 +41,22 @@ export const StreakDisplay: React.FC<StreakDisplayProps> = ({
   const getMilestoneMessage = () => {
     if (streak === 1) {
       return {
-        chill: "Nice start! ✨",
+        chill: "Nice start! ",
         chaos: "LET'S GO! 🚀",
         wholesome: "You're amazing! 💛"
       }[mode];
     }
     if (streak % 10 === 0) {
       return {
-        chill: `${streak} days! You're doing great 🌟`,
-        chaos: `${streak} DAYS! UNSTOPPABLE! 🔥`,
+        chill: `${streak} days! You're doing great `,
+        chaos: `${streak} DAYS! UNSTOPPABLE! `,
         wholesome: `${streak} days of kindness! So proud! 🌈`
       }[mode];
     }
     if (streak % 7 === 0) {
       return {
-        chill: `${streak} days! Keep it flowing ✨`,
-        chaos: `${streak} DAYS! ON FIRE! 🔥`,
+        chill: `${streak} days! Keep it flowing `,
+        chaos: `${streak} DAYS! ON FIRE! `,
         wholesome: `${streak} days! You're wonderful! 💚`
       }[mode];
     }
@@ -69,8 +70,8 @@ export const StreakDisplay: React.FC<StreakDisplayProps> = ({
           modeColors[mode]
         } ${animate ? 'scale-110 animate-bounce' : ''}`}
       >
-        <span className="text-2xl" role="img" aria-label="fire">
-          🔥
+        <span className="text-2xl" role="img" aria-label="fire"><Flame size={32} className="inline-block align-middle shrink-0" aria-hidden="true" />
+
         </span>
         <span
           className={`text-2xl font-bold ${animate ? 'animate-pulse' : ''}`}
@@ -92,9 +93,9 @@ export const StreakDisplay: React.FC<StreakDisplayProps> = ({
           </p>
           {streak >= 7 && (
             <div className="flex justify-center gap-2 mt-2 text-2xl animate-bounce">
-              <span role="img" aria-label="celebration">🎉</span>
-              <span role="img" aria-label="fire">🔥</span>
-              <span role="img" aria-label="star">⭐</span>
+              <Trophy size={24} className="inline-block align-middle shrink-0" aria-hidden="true" />
+              <Flame size={24} className="inline-block align-middle shrink-0" aria-hidden="true" />
+              <Star size={24} aria-hidden="true" />
             </div>
           )}
         </div>

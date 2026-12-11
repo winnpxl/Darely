@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'kubai-icons-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
@@ -89,7 +90,7 @@ export const SettingsScreen: React.FC = () => {
             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors mr-2"
             aria-label="Back to home"
           >
-            <span className="text-2xl">←</span>
+            <ArrowLeft size={24} className="inline-block align-middle shrink-0" aria-hidden="true" />
           </button>
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">Settings</h1>
         </div>

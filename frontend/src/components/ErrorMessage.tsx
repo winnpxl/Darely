@@ -1,3 +1,4 @@
+import { CircleAlert } from 'kubai-icons-react';
 import React from 'react';
 import { Mode } from '../types';
 
@@ -19,13 +20,6 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
     chill: 'bg-blue-50 dark:bg-blue-900/20 border-chill-primary text-blue-900 dark:text-blue-200',
     chaos: 'bg-orange-50 dark:bg-orange-900/20 border-chaos-primary text-orange-900 dark:text-orange-200',
     wholesome: 'bg-emerald-50 dark:bg-emerald-900/20 border-wholesome-primary text-emerald-900 dark:text-emerald-200'
-  };
-
-  // Mode-aware emojis
-  const modeEmojis = {
-    chill: '😕',
-    chaos: '💥',
-    wholesome: '🌻'
   };
 
   // Mode-aware retry button text
@@ -50,7 +44,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
     >
       <div className="flex flex-col items-center text-center gap-4">
         <div className="text-4xl" role="img" aria-label="error">
-          {modeEmojis[mode]}
+          <CircleAlert size={40} className="inline-block align-middle shrink-0" aria-hidden="true" />
         </div>
         <p className="text-base font-medium leading-relaxed max-w-md">
           {message}

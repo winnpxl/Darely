@@ -1,6 +1,6 @@
 import type { AuthResponse } from '../types';
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = '/api';
 
 class AuthService {
   private getAuthHeaders(): HeadersInit {

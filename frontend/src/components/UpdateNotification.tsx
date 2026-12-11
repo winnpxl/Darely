@@ -1,3 +1,4 @@
+import { Shuffle } from 'kubai-icons-react';
 import React, { useState, useEffect } from 'react';
 import { swService } from '../services/swService';
 
@@ -35,7 +36,7 @@ export const UpdateNotification: React.FC = () => {
       <div className="bg-blue-600 dark:bg-blue-500 text-white rounded-lg shadow-lg p-4">
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0">
-            <span className="text-2xl">🔄</span>
+            <span className="text-2xl"><Shuffle size={24} className="inline-block align-middle shrink-0" aria-hidden="true" /></span>
           </div>
           <div className="flex-1">
             <h3 className="font-medium mb-1">Update Available</h3>

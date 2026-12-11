@@ -2,7 +2,7 @@ import type { Dare, DareLog, CompletionResult } from '../types';
 import { storageService } from './storageService';
 import { errorService } from './errorService';
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = '/api';
 
 class DareService {
   private getAuthHeaders(): HeadersInit {

@@ -1,3 +1,4 @@
+import { Sparkles, Flame, Heart } from 'kubai-icons-react';
 import React, { useState } from 'react';
 import { Mode } from '../types';
 
@@ -11,7 +12,7 @@ interface ModeSelectorProps {
 const modeConfig = {
   chill: {
     label: 'Chill',
-    emoji: '✨',
+    icon: Sparkles,
     description: 'Relaxed, low-pressure vibes',
     color: 'bg-chill-primary hover:bg-blue-600 text-white',
     activeColor: 'bg-chill-primary ring-2 ring-chill-secondary',
@@ -19,7 +20,7 @@ const modeConfig = {
   },
   chaos: {
     label: 'Chaos',
-    emoji: '🔥',
+    icon: Flame,
     description: 'Spontaneous, energetic action',
     color: 'bg-chaos-primary hover:bg-amber-600 text-white',
     activeColor: 'bg-chaos-primary ring-2 ring-chaos-secondary',
@@ -27,7 +28,7 @@ const modeConfig = {
   },
   wholesome: {
     label: 'Wholesome',
-    emoji: '💚',
+    icon: Heart,
     description: 'Kind, community-focused',
     color: 'bg-wholesome-primary hover:bg-emerald-500 text-white',
     activeColor: 'bg-wholesome-primary ring-2 ring-wholesome-secondary',
@@ -88,7 +89,7 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({
             >
               <div className="flex flex-col items-center gap-2">
                 <span className="text-3xl" role="img" aria-hidden="true">
-                  {config.emoji}
+                  <config.icon size={32} className="inline-block align-middle shrink-0" aria-hidden="true" />
                 </span>
                 <span className="text-base font-bold">{config.label}</span>
                 <span className="text-xs opacity-90">{config.description}</span>

@@ -9,7 +9,7 @@ interface PushSubscriptionData {
 }
 
 class NotificationService {
-  private baseUrl = 'http://localhost:5000/api';
+  private baseUrl = '/api';
 
   /**
    * Check if push notifications are supported in this browser

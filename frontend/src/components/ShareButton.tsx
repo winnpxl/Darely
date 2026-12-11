@@ -1,3 +1,4 @@
+import { Share, Bird, BookOpen, MessageCircle, Briefcase } from 'kubai-icons-react';
 import React, { useState } from 'react';
 import { shareService } from '../services/shareService';
 import { Button } from './Button';
@@ -74,7 +75,6 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     setShowSocialOptions(false);
   };
 
-  const shareIcon = shareService.getShareIcon();
   const shareText = shareService.getShareButtonText();
 
   if (showSocialOptions) {
@@ -89,28 +89,28 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
               onClick={() => handleSocialShare('twitter')}
               className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
             >
-              <span className="text-lg">🐦</span>
+              <span className="text-lg"><Bird size={20} className="inline-block align-middle shrink-0" aria-hidden="true" /></span>
               <span className="text-sm text-gray-700 dark:text-gray-300">Twitter</span>
             </button>
             <button
               onClick={() => handleSocialShare('facebook')}
               className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
             >
-              <span className="text-lg">📘</span>
+              <span className="text-lg"><BookOpen size={20} className="inline-block align-middle shrink-0" aria-hidden="true" /></span>
               <span className="text-sm text-gray-700 dark:text-gray-300">Facebook</span>
             </button>
             <button
               onClick={() => handleSocialShare('whatsapp')}
               className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
             >
-              <span className="text-lg">💬</span>
+              <span className="text-lg"><MessageCircle size={20} className="inline-block align-middle shrink-0" aria-hidden="true" /></span>
               <span className="text-sm text-gray-700 dark:text-gray-300">WhatsApp</span>
             </button>
             <button
               onClick={() => handleSocialShare('linkedin')}
               className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
             >
-              <span className="text-lg">💼</span>
+              <span className="text-lg"><Briefcase size={20} className="inline-block align-middle shrink-0" aria-hidden="true" /></span>
               <span className="text-sm text-gray-700 dark:text-gray-300">LinkedIn</span>
             </button>
           </div>
@@ -128,7 +128,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
           mode={mode}
           className={className}
         >
-          <span className="mr-2">{shareIcon}</span>
+          <span className="mr-2"><Share size={20} className="inline-block align-middle shrink-0" aria-hidden="true" /></span>
           {shareText}
         </Button>
       </div>
@@ -144,7 +144,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       className={className}
       disabled={isSharing}
     >
-      <span className="mr-2">{shareIcon}</span>
+      <span className="mr-2"><Share size={20} className="inline-block align-middle shrink-0" aria-hidden="true" /></span>
       {isSharing ? 'Sharing...' : shareText}
     </Button>
   );

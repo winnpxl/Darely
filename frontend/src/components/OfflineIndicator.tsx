@@ -1,3 +1,4 @@
+import { WifiOff } from 'kubai-icons-react';
 import React from 'react';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 
@@ -31,7 +32,7 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({
         </>
       ) : (
         <>
-          <div className="h-2 w-2 rounded-full bg-red-500 animate-pulse"></div>
+          <WifiOff size={20} className="inline-block align-middle shrink-0" aria-hidden="true" />
           <span className="text-sm font-medium text-red-700 dark:text-red-300">
             Offline
           </span>
@@ -57,7 +58,7 @@ export const OfflineToast: React.FC<OfflineToastProps> = ({ onRetry }) => {
       <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg p-4 shadow-lg">
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0">
-            <div className="h-3 w-3 rounded-full bg-red-500 animate-pulse"></div>
+            <WifiOff size={20} className="inline-block align-middle shrink-0" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-red-800 dark:text-red-200">
