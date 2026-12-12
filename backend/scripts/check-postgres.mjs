@@ -21,6 +21,7 @@ await embedded.exec(
     'utf8'
   )
 )
+for (const file of ['002_display_name.sql','003_nigerian_dares.sql']) await embedded.exec(await readFile(new URL('../src/db/migrations/'+file,import.meta.url),'utf8'))
 let tail = Promise.resolve()
 async function acquire() {
   let release
@@ -73,9 +74,12 @@ try {
   ])
   assert.equal(races.filter((r) => r.status === 'fulfilled').length, 1)
   await updateUserPreferences(account.user.id, {
+    displayName: 'Temi',
     mode: 'chaos',
     notificationsEnabled: false,
   })
+  assert.equal((await verifyToken(account.token)).displayName, 'Temi')
+  await assert.rejects(() => updateUserPreferences(account.user.id, {displayName:'   '}))
   const dares = await Promise.all(
     Array.from({ length: 4 }, () => getTodaysDare(account.user.id))
   )
@@ -132,10 +136,13 @@ try {
     const prefs = await request(
       '/api/users/preferences',
       'PATCH',
-      { mode: 'wholesome', notificationsEnabled: false },
+      { displayName: 'Chiamaka', mode: 'wholesome', notificationsEnabled: false, onboardingCompleted:true },
       signup.token
     )
     assert.equal(prefs.user.currentMode, 'wholesome')
+    assert.equal(prefs.user.displayName, 'Chiamaka')
+    assert.equal(prefs.user.onboardingCompleted, true)
+    assert.equal((await request('/api/auth/verify','GET',undefined,signup.token)).user.displayName,'Chiamaka')
     const today = await request(
       '/api/dares/today',
       'GET',

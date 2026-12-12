@@ -54,10 +54,12 @@ router.patch(
         return res.status(401).json({ error: 'Unauthorized' })
       }
 
-      const { mode, notificationsEnabled, timezone } = req.body
+      const { mode, notificationsEnabled, timezone, displayName, onboardingCompleted } = req.body
 
       // Update preferences
       const user = await userService.updateUserPreferences(req.userId, {
+        displayName,
+        onboardingCompleted,
         mode,
         notificationsEnabled,
         timezone,

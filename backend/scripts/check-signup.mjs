@@ -6,10 +6,16 @@ process.env.JWT_SECRET = 'isolated-regression-check-secret';
 const { default: assert } = await import('node:assert/strict');
 const { signUp, signIn, verifyToken } = await import('../dist/services/authService.js');
 const { pool: db, query } = await import('../dist/db/index.js');
+const {updateUserPreferences} = await import('../dist/services/userService.js');
 try {
  const first = await signUp('  Person@Example.com ', 'Reliable!2026');
  assert.equal(first.user.email, 'person@example.com');
  assert.ok(await verifyToken(first.token));
+ assert.equal(first.user.displayName,'Preference');
+ await updateUserPreferences(first.user.id,{displayName:'Tọ́lá',onboardingCompleted:true});
+ assert.equal((await verifyToken(first.token)).displayName,'Tọ́lá');
+ await assert.rejects(()=>updateUserPreferences(first.user.id,{displayName:'   '}));
+ assert.ok((await query('SELECT COUNT(*) AS count FROM dares')).rows[0].count >= 80);
  await signIn(' PERSON@example.com ', 'Reliable!2026');
  const results = await Promise.allSettled([signUp('race@example.com','Reliable!2026'),signUp('race@example.com','Reliable!2026')]);
  assert.equal(results.filter(r => r.status === 'fulfilled').length, 1);

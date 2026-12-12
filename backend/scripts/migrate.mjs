@@ -2,7 +2,7 @@ import 'dotenv/config'
 import dotenv from 'dotenv'
 dotenv.config({ path: new URL('../../.env.local', import.meta.url) })
 import pg from 'pg'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 if (!process.env.DATABASE_URL)
   throw new Error('Set DATABASE_URL before running db:migrate')
@@ -14,26 +14,17 @@ try {
   await client.query(
     'CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, checksum TEXT NOT NULL, applied_at TIMESTAMPTZ DEFAULT NOW())'
   )
-  const name = '001_initial'
-  const sql = await readFile(
-    new URL('../src/db/migrations/001_initial.sql', import.meta.url),
-    'utf8'
-  )
-  const checksum = createHash('sha256').update(sql).digest('hex')
-  const prior = await client.query(
-    'SELECT checksum FROM schema_migrations WHERE name=$1',
-    [name]
-  )
-  if (prior.rows.length && prior.rows[0].checksum !== checksum)
-    throw new Error(
-      'Applied migration checksum changed; add a new migration instead'
-    )
-  if (!prior.rows.length) {
-    await client.query(sql)
-    await client.query(
-      'INSERT INTO schema_migrations (name,checksum) VALUES ($1,$2)',
-      [name, checksum]
-    )
+  const directory = new URL('../src/db/migrations/', import.meta.url)
+  for (const file of (await readdir(directory)).filter(f => /^\d+.*\.sql$/.test(f)).sort()) {
+    const name = file.replace(/\.sql$/, '')
+    const sql = await readFile(new URL(file, directory), 'utf8')
+    const checksum = createHash('sha256').update(sql).digest('hex')
+    const prior = await client.query('SELECT checksum FROM schema_migrations WHERE name=$1', [name])
+    if (prior.rows.length && prior.rows[0].checksum !== checksum) throw Error('Applied migration checksum changed: ' + name)
+    if (!prior.rows.length) {
+      await client.query(sql)
+      await client.query('INSERT INTO schema_migrations(name,checksum) VALUES($1,$2)', [name,checksum])
+    }
   }
   const seeded = await client.query(
     "SELECT name FROM schema_migrations WHERE name='001_seed'"

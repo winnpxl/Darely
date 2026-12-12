@@ -1,0 +1,42 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { OnboardingScreen } from './OnboardingScreen';
+import { SettingsScreen } from './SettingsScreen';
+import { useAuthStore } from '../stores/authStore';
+import { userService } from '../services/userService';
+vi.mock('../services/userService',()=>({userService:{updatePreferences:vi.fn()}}));
+vi.mock('../services/notificationService',()=>({notificationService:{isSupported:()=>false}}));
+const user={id:'test',email:'private@example.com',displayName:'Preference',currentMode:'chill' as const,currentStreak:0,longestStreak:0,totalCompletions:0,notificationsEnabled:false,lastActiveDate:null,createdAt:'2026-12-01'};
+beforeEach(()=>{vi.clearAllMocks();useAuthStore.setState({user,isAuthenticated:true,loading:false});});
+afterEach(cleanup);
+describe('personalisation',()=>{
+ it('asks for a name, keeps Back above the step, and saves the onboarding choices',async()=>{
+  vi.mocked(userService.updatePreferences).mockResolvedValue({...user,displayName:'Tola'});
+  render(<MemoryRouter><OnboardingScreen/></MemoryRouter>);
+  const next=screen.getByRole('button',{name:'Next onboarding step'});
+  expect(next.textContent).toBe('');
+  fireEvent.click(next);
+  const input=screen.getByLabelText('Your display name');
+  expect(input).toHaveAttribute('placeholder','Preference');
+  const back=screen.getByRole('button',{name:'Previous onboarding step'});
+  expect(back.compareDocumentPosition(input)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByRole('button',{name:'Save name and continue'})).toBeDisabled();
+  fireEvent.change(input,{target:{value:'Tola'}});
+  fireEvent.click(screen.getByRole('button',{name:'Save name and continue'}));
+  fireEvent.click(screen.getByRole('button',{name:'Next onboarding step'}));
+  fireEvent.click(screen.getByRole('button',{name:'Find my first dare'}));
+  await waitFor(()=>expect(userService.updatePreferences).toHaveBeenCalledWith({displayName:'Tola',mode:'wholesome',notificationsEnabled:false,onboardingCompleted:true}));
+ });
+ it('provides direct Settings navigation and lets a user edit their name',async()=>{
+  vi.mocked(userService.updatePreferences).mockResolvedValue({...user,displayName:'Amaka'});
+  render(<MemoryRouter><SettingsScreen/></MemoryRouter>);
+  expect(screen.getByRole('link',{name:'Settings'})).toHaveAttribute('href','/settings');
+  fireEvent.click(screen.getByRole('button',{name:'Edit display name'}));
+  const input=screen.getByLabelText('What do we call you?');
+  expect(input).toHaveAttribute('placeholder','Preference');
+  fireEvent.change(input,{target:{value:'Amaka'}});
+  fireEvent.click(screen.getByRole('button',{name:'Save name'}));
+  await waitFor(()=>expect(useAuthStore.getState().user?.displayName).toBe('Amaka'));
+ });
+});

@@ -2,6 +2,8 @@ export type Mode = 'chill' | 'chaos' | 'wholesome';
 
 export interface User {
   id: string;
+  onboardingCompleted?: boolean;
+  displayName?: string
   email: string;
   currentMode: Mode;
   currentStreak: number;

@@ -3,7 +3,7 @@ import { User, Mode } from '../types';
 const API_BASE = '/api';
 
 export const userService = {
-  async updatePreferences(preferences: { mode?: Mode; notificationsEnabled?: boolean; timezone?: string }): Promise<User> {
+  async updatePreferences(preferences: { displayName?: string; onboardingCompleted?: boolean; mode?: Mode; notificationsEnabled?: boolean; timezone?: string }): Promise<User> {
     const token = localStorage.getItem('token');
     const fullPreferences = {
       ...preferences,

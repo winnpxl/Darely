@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+import { nigerianDares } from './nigerianDares.js';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { randomUUID } from 'crypto';
@@ -190,6 +191,7 @@ function seedData() {
 
 // Initialize on import
 initializeSchema();
+if (!(db.prepare('PRAGMA table_info(users)').all() as {name:string}[]).some(c => c.name === 'display_name')) db.exec("ALTER TABLE users ADD COLUMN display_name TEXT NOT NULL DEFAULT 'Preference'");
 
 // Helper function to execute queries (PostgreSQL-compatible interface)
 export async function query(text: string, params: any[] = []) {
@@ -228,3 +230,10 @@ process.on('SIGINT', () => {
   console.log('Closing SQLite database...');
   db.close();
 });
+
+// Add the expanded catalogue once, including for existing local databases.
+db.transaction(() => {
+ const find=db.prepare('SELECT id FROM dares WHERE text=? AND mode=?');
+ const insert=db.prepare('INSERT INTO dares(id,text,detail_text,mode,category) VALUES(?,?,?,?,?)');
+ for(const dare of nigerianDares) if(!find.get(dare.text,dare.mode)) insert.run(randomUUID(),dare.text,dare.detail_text,dare.mode,dare.category);
+})();

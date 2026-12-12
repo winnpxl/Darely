@@ -108,6 +108,7 @@ export async function signUp(
     user: {
       id: user.id,
       email: user.email,
+      displayName: user.display_name || 'Preference',
       currentStreak: user.current_streak || 0,
       longestStreak: user.longest_streak || 0,
       totalCompletions: user.total_completions || 0,
@@ -197,6 +198,7 @@ export async function signIn(
     user: {
       id: user.id,
       email: user.email,
+      displayName: user.display_name || 'Preference',
       currentStreak: user.current_streak || 0,
       longestStreak: user.longest_streak || 0,
       totalCompletions: user.total_completions || 0,
@@ -244,7 +246,7 @@ export async function verifyToken(
 
     // Get user data
     const userResult = await query(
-      `SELECT id, email, current_streak, longest_streak, total_completions,
+      `SELECT id, email, display_name, current_streak, longest_streak, total_completions,
               current_mode, notifications_enabled, onboarding_completed,
               timezone, created_at, updated_at, last_active_date
        FROM users WHERE id = $1`,
@@ -260,6 +262,7 @@ export async function verifyToken(
     return {
       id: user.id,
       email: user.email,
+      displayName: user.display_name || 'Preference',
       currentStreak: user.current_streak || 0,
       longestStreak: user.longest_streak || 0,
       totalCompletions: user.total_completions || 0,

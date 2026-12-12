@@ -9,7 +9,7 @@ export async function getUserProfile(userId: string): Promise<{
 }> {
   // Get user data
   const userResult = await query(
-    `SELECT id, email, current_streak, longest_streak, total_completions,
+    `SELECT id, email, display_name, current_streak, longest_streak, total_completions,
             current_mode, notifications_enabled, onboarding_completed,
             timezone, created_at, updated_at, last_active_date
      FROM users WHERE id = $1`,
@@ -25,6 +25,7 @@ export async function getUserProfile(userId: string): Promise<{
   const user: Omit<User, 'passwordHash'> = {
     id: row.id,
     email: row.email,
+    displayName: row.display_name || 'Preference',
     currentStreak: row.current_streak,
     longestStreak: row.longest_streak,
     totalCompletions: row.total_completions,
@@ -100,6 +101,8 @@ export async function getUserHistory(
 export async function updateUserPreferences(
   userId: string,
   updates: {
+    displayName?: string
+    onboardingCompleted?: boolean
     mode?: Mode
     notificationsEnabled?: boolean
     timezone?: string
@@ -114,6 +117,19 @@ export async function updateUserPreferences(
   const updateFields: string[] = []
   const values: any[] = []
   let paramIndex = 1
+
+  if (updates.displayName !== undefined) {
+    if (typeof updates.displayName !== 'string' || !updates.displayName.trim() || [...updates.displayName.trim()].length > 50 || [...updates.displayName].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) {
+      throw new ValidationError('Choose a name between 1 and 50 characters')
+    }
+    updateFields.push(`display_name = $${paramIndex++}`)
+    values.push(updates.displayName.trim())
+  }
+  if (updates.onboardingCompleted !== undefined) {
+    if (typeof updates.onboardingCompleted !== 'boolean') throw new ValidationError('Invalid onboarding status')
+    updateFields.push(`onboarding_completed = $${paramIndex++}`)
+    values.push(updates.onboardingCompleted)
+  }
 
   if (updates.mode !== undefined) {
     updateFields.push(`current_mode = $${paramIndex}`)
@@ -145,7 +161,7 @@ export async function updateUserPreferences(
     `UPDATE users 
      SET ${updateFields.join(', ')}
      WHERE id = $${paramIndex}
-     RETURNING id, email, current_streak, longest_streak, total_completions,
+     RETURNING id, email, display_name, current_streak, longest_streak, total_completions,
                current_mode, notifications_enabled, onboarding_completed,
                timezone, created_at, updated_at, last_active_date`,
     values
@@ -160,6 +176,7 @@ export async function updateUserPreferences(
   return {
     id: row.id,
     email: row.email,
+    displayName: row.display_name || 'Preference',
     currentStreak: row.current_streak,
     longestStreak: row.longest_streak,
     totalCompletions: row.total_completions,
