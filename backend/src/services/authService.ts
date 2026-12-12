@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { randomUUID } from 'crypto'
-import { query, pool as db } from '../db/index.js'
+import { query, transaction } from '../db/index.js'
 import {
   ValidationError,
   AuthenticationError,
@@ -19,12 +19,19 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Validate email format
 function validateEmail(email: string): boolean {
-  return typeof email === 'string' && EMAIL_REGEX.test(email) && email.length <= 255
+  return (
+    typeof email === 'string' && EMAIL_REGEX.test(email) && email.length <= 255
+  )
 }
 
 // Validate password strength
 function validatePassword(password: string): boolean {
-  return typeof password === 'string' && password.length >= 8 && password.length <= 128 && Buffer.byteLength(password, 'utf8') <= 72
+  return (
+    typeof password === 'string' &&
+    password.length >= 8 &&
+    password.length <= 128 &&
+    Buffer.byteLength(password, 'utf8') <= 72
+  )
 }
 
 // Sign up new user
@@ -42,7 +49,9 @@ export async function signUp(
 
   // Validate password strength
   if (!validatePassword(password)) {
-    throw new ValidationError('Password must be at least 8 characters and no more than 72 UTF-8 bytes')
+    throw new ValidationError(
+      'Password must be at least 8 characters and no more than 72 UTF-8 bytes'
+    )
   }
 
   // Check if email already exists
@@ -62,21 +71,32 @@ export async function signUp(
 
   // Sign before writing: configuration errors must not leave an unusable account.
   const token = jwt.sign({ userId }, JWT_SECRET, {
-    expiresIn: JWT_EXPIRES_IN, jwtid: randomUUID(),
+    expiresIn: JWT_EXPIRES_IN,
+    jwtid: randomUUID(),
   } as jwt.SignOptions)
   const expiresAt = new Date((jwt.decode(token) as jwt.JwtPayload).exp! * 1000)
   let user: any
   try {
-    user = db.transaction(() => {
-      const created = db.prepare(`INSERT INTO users
+    user = await transaction(async (execute) => {
+      const result = await execute(
+        `INSERT INTO users
         (id, email, password_hash, current_mode, notifications_enabled, onboarding_completed, timezone)
-        VALUES (?, ?, ?, 'chill', 0, 0, ?) RETURNING *`).get(userId, email, passwordHash, timezone) as any
-      db.prepare('INSERT INTO user_sessions (id, user_id, token, expires_at) VALUES (?, ?, ?, ?)')
-        .run(randomUUID(), userId, token, expiresAt.toISOString())
+        VALUES ($1, $2, $3, 'chill', false, false, $4) RETURNING *`,
+        [userId, email, passwordHash, timezone]
+      )
+      const created = result.rows[0]
+      await execute(
+        'INSERT INTO user_sessions (id, user_id, token, expires_at) VALUES ($1, $2, $3, $4)',
+        [randomUUID(), userId, token, expiresAt.toISOString()]
+      )
       return created
-    })()
+    })
   } catch (error) {
-    if ((error as {code?: string}).code === 'SQLITE_CONSTRAINT_UNIQUE') {
+    if (
+      ['SQLITE_CONSTRAINT_UNIQUE', '23505'].includes(
+        (error as { code?: string }).code || ''
+      )
+    ) {
       throw new ValidationError('Email already exists. Please sign in instead.')
     }
     throw error
@@ -109,7 +129,13 @@ export async function signIn(
   timezone?: string
 ): Promise<AuthResult> {
   email = typeof email === 'string' ? email.trim().toLowerCase() : email
-  if (!validateEmail(email) || typeof password !== 'string' || !password || Buffer.byteLength(password, 'utf8') > 72) throw new ValidationError('Enter a valid email and password')
+  if (
+    !validateEmail(email) ||
+    typeof password !== 'string' ||
+    !password ||
+    Buffer.byteLength(password, 'utf8') > 72
+  )
+    throw new ValidationError('Enter a valid email and password')
   if (timezone !== undefined) timezone = validTimezone(timezone)
   // Validate inputs
   if (!email || !password) {
@@ -140,7 +166,8 @@ export async function signIn(
 
   // Generate JWT token
   const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
-    expiresIn: JWT_EXPIRES_IN, jwtid: randomUUID(),
+    expiresIn: JWT_EXPIRES_IN,
+    jwtid: randomUUID(),
   } as jwt.SignOptions)
 
   // Calculate expiration date
@@ -158,10 +185,10 @@ export async function signIn(
 
   // Update timezone if provided
   if (timezone) {
-    await query('UPDATE users SET timezone = $1, updated_at = datetime(\'now\') WHERE id = $2', [
-      timezone,
-      user.id,
-    ])
+    await query(
+      'UPDATE users SET timezone = $1, updated_at = NOW() WHERE id = $2',
+      [timezone, user.id]
+    )
   }
 
   return {
@@ -201,7 +228,7 @@ export async function verifyToken(
     // Check if session exists and is not expired
     const sessionResult = await query(
       `SELECT user_id, expires_at FROM user_sessions 
-       WHERE token = $1 AND datetime(expires_at) > datetime('now')`,
+       WHERE token = $1 AND expires_at > NOW()`,
       [token]
     )
 
@@ -211,7 +238,7 @@ export async function verifyToken(
 
     // Update last accessed time
     await query(
-      `UPDATE user_sessions SET last_accessed_at = datetime('now') WHERE token = $1`,
+      `UPDATE user_sessions SET last_accessed_at = NOW() WHERE token = $1`,
       [token]
     )
 
@@ -252,6 +279,10 @@ export async function verifyToken(
 function validTimezone(value: unknown): string {
   if (value === undefined || value === null || value === '') return 'UTC'
   if (typeof value !== 'string') throw new ValidationError('Invalid timezone')
-  try { new Intl.DateTimeFormat('en', { timeZone: value }); return value }
-  catch { return 'UTC' }
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value })
+    return value
+  } catch {
+    return 'UTC'
+  }
 }

@@ -66,7 +66,7 @@ export async function getUserHistory(
 ): Promise<{ history: any[]; total: number }> {
   // Get total count
   const countResult = await query(
-    'SELECT COUNT(*) FROM dare_logs WHERE user_id = $1 AND was_completed = 1',
+    'SELECT COUNT(*) AS count FROM dare_logs WHERE user_id = $1 AND was_completed = true',
     [userId]
   )
   const total = parseInt((countResult.rows[0] as any).count)
@@ -77,7 +77,7 @@ export async function getUserHistory(
             dl.mode_at_completion, d.text, d.category
      FROM dare_logs dl
      JOIN dares d ON dl.dare_id = d.id
-     WHERE dl.user_id = $1 AND dl.was_completed = 1
+     WHERE dl.user_id = $1 AND dl.was_completed = true
      ORDER BY dl.completed_at DESC
      LIMIT $2 OFFSET $3`,
     [userId, limit, offset]

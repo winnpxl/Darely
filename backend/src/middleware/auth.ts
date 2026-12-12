@@ -40,7 +40,7 @@ export async function authenticate(
     // Check if session exists and is not expired
     const sessionResult = await query(
       `SELECT user_id, expires_at FROM user_sessions 
-       WHERE token = $1 AND expires_at > datetime('now')`,
+       WHERE token = $1 AND expires_at > NOW()`,
       [token]
     )
 
@@ -48,28 +48,12 @@ export async function authenticate(
       throw new AuthenticationError('Session expired or invalid')
     }
 
-    // Fetch user if not already attached
-    const userResult = await query(
-      `SELECT id, email, current_streak, longest_streak, total_completions, 
-              current_mode, notifications_enabled, onboarding_completed, 
-              created_at, updated_at, last_active_date
-       FROM users WHERE id = $1`,
-      [decoded.userId]
-    )
-
-    if (userResult.rows.length === 0) {
+    const { verifyToken } = await import('../services/authService.js')
+    const user = await verifyToken(token)
+    if (!user || user.id !== decoded.userId)
       throw new AuthenticationError('User not found')
-    }
-
-    // Update last accessed time
-    await query(
-      `UPDATE user_sessions SET last_accessed_at = datetime('now') WHERE token = $1`,
-      [token]
-    )
-
-    // Attach user to request
-    req.userId = decoded.userId
-    req.user = userResult.rows[0]
+    req.userId = user.id
+    req.user = user
 
     next()
   } catch (err) {

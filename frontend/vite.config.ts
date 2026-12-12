@@ -32,19 +32,8 @@ export default defineConfig({
         // Cache static assets
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         // Runtime caching for API calls
-        runtimeCaching: [
-          {
-            urlPattern: /\/api\//,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api-cache',
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24 // 24 hours
-              }
-            }
-          }
-        ]
+        // Never persist authenticated API responses in a shared browser cache.
+        runtimeCaching: [{ urlPattern: /\/api\//, handler: 'NetworkOnly' }]
       }
     })
   ],

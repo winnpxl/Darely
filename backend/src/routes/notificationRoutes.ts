@@ -1,7 +1,8 @@
 import { Router, Response, NextFunction } from 'express'
 import { notificationService } from '../services/notificationService.js'
 import { authenticate, AuthenticatedRequest } from '../middleware/auth.js'
-import { db } from '../db/sqlite.js'
+import { query } from '../db/index.js'
+import { randomUUID } from 'node:crypto'
 
 const router = Router()
 
@@ -24,16 +25,17 @@ router.post(
       }
 
       // Store subscription in database
-      const stmt = db.prepare(`
-        INSERT OR REPLACE INTO push_subscriptions (user_id, endpoint, p256dh_key, auth_key)
-        VALUES (?, ?, ?, ?)
-      `)
-      
-      stmt.run(
-        req.userId,
-        subscription.endpoint,
-        subscription.keys.p256dh,
-        subscription.keys.auth
+      await query(
+        `INSERT INTO push_subscriptions (id, user_id, endpoint, p256dh_key, auth_key)
+        VALUES ($1, $2, $3, $4, $5)
+        ON CONFLICT(user_id, endpoint) DO UPDATE SET p256dh_key=excluded.p256dh_key, auth_key=excluded.auth_key`,
+        [
+          randomUUID(),
+          req.userId,
+          subscription.endpoint,
+          subscription.keys.p256dh,
+          subscription.keys.auth,
+        ]
       )
 
       res.json({ success: true, message: 'Subscription saved' })
@@ -53,8 +55,9 @@ router.delete(
       }
 
       // Remove all subscriptions for user
-      const stmt = db.prepare('DELETE FROM push_subscriptions WHERE user_id = ?')
-      stmt.run(req.userId)
+      await query('DELETE FROM push_subscriptions WHERE user_id = $1', [
+        req.userId,
+      ])
 
       res.json({ success: true, message: 'Unsubscribed from notifications' })
     } catch (error) {

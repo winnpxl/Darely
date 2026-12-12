@@ -1,13 +1,9 @@
 import { randomUUID } from 'crypto'
 import { query } from '../db/index.js'
 import { Dare, DareAssignmentResult, Mode } from '../types/index.js'
-import { NotFoundError } from '../middleware/errorHandler.js'
+import { NotFoundError, ValidationError } from '../middleware/errorHandler.js'
 
-// Get current date in YYYY-MM-DD format (server timezone)
-function getCurrentDate(): string {
-  const now = new Date()
-  return now.toISOString().split('T')[0]
-}
+import { userDay } from './dayService.js'
 
 // Check if user has a dare for current date
 async function checkExistingDare(
@@ -84,7 +80,7 @@ async function createDareLog(
   const id = randomUUID()
   await query(
     `INSERT INTO dare_logs (id, user_id, dare_id, assigned_date, mode_at_completion, was_completed)
-     VALUES ($1, $2, $3, $4, $5, $6)`,
+     VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT(user_id, assigned_date) DO NOTHING`,
     [id, userId, dareId, date, mode, 0]
   )
 }
@@ -97,8 +93,8 @@ async function updateDareLog(
 ): Promise<void> {
   await query(
     `UPDATE dare_logs
-     SET dare_id = $1
-     WHERE user_id = $2 AND assigned_date = $3`,
+     SET dare_id = $1, mode_at_completion = (SELECT mode FROM dares WHERE id = $1)
+     WHERE user_id = $2 AND assigned_date = $3 AND was_completed = false`,
     [newDareId, userId, date]
   )
 }
@@ -107,7 +103,7 @@ async function updateDareLog(
 export async function getTodaysDare(
   userId: string
 ): Promise<DareAssignmentResult> {
-  const today = getCurrentDate()
+  const today = await userDay(userId)
 
   // Check if user already has a dare for today
   const existingDare = await checkExistingDare(userId, today)
@@ -138,7 +134,7 @@ export async function getTodaysDare(
   await createDareLog(userId, dare.id, today, mode)
 
   return {
-    dare,
+    dare: (await checkExistingDare(userId, today))!,
     isNew: true,
   }
 }
@@ -148,7 +144,7 @@ export async function spinForNewDare(
   userId: string,
   mode?: Mode
 ): Promise<Dare> {
-  const today = getCurrentDate()
+  const today = await userDay(userId)
 
   // Get user's current mode if not provided
   let userMode = mode
@@ -164,6 +160,9 @@ export async function spinForNewDare(
 
     userMode = (userResult.rows[0] as any).current_mode as Mode
   }
+
+  const completed = await query('SELECT was_completed FROM dare_logs WHERE user_id=$1 AND assigned_date=$2', [userId, today])
+  if ((completed.rows[0] as any)?.was_completed) throw new ValidationError('Today’s dare is complete. Your next daily dare arrives tomorrow.')
 
   // Get current dare for today (if exists)
   const currentDare = await checkExistingDare(userId, today)

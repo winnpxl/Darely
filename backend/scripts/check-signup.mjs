@@ -1,5 +1,7 @@
 // Run after npm run build:backend. Uses an isolated database, never local accounts.
 process.env.SQLITE_PATH = ':memory:';
+delete process.env.DATABASE_URL;
+delete process.env.VERCEL;
 process.env.JWT_SECRET = 'isolated-regression-check-secret';
 const { default: assert } = await import('node:assert/strict');
 const { signUp, signIn, verifyToken } = await import('../dist/services/authService.js');
@@ -21,5 +23,12 @@ try {
  await signUp('rollback@example.com','Reliable!2026');
  const result = await query('SELECT $2 AS a, $1 AS b, $2 AS c',[1,2]);
  assert.deepEqual({...result.rows[0]},{a:2,b:1,c:2});
- console.log('Signup regression checks passed');
+ const {getTodaysDare}=await import('../dist/services/dareService.js');
+ const {completeDare}=await import('../dist/services/completionService.js');
+ const assignments=await Promise.all(Array.from({length:5},()=>getTodaysDare(first.user.id)));
+ assert.equal(new Set(assignments.map(a=>a.dare.id)).size,1);
+ const completed=await Promise.all(Array.from({length:5},()=>completeDare(first.user.id,assignments[0].dare.id)));
+ assert.ok(completed.every(c=>c.streak===1));
+ assert.equal(db.prepare('SELECT total_completions AS n FROM users WHERE id=?').get(first.user.id).n,1);
+ console.log('Signup and first-dare lifecycle regression checks passed');
 } finally { db.close(); }

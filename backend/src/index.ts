@@ -22,7 +22,7 @@ app.use(express.json())
 app.use(logger)
 
 // Health check endpoint
-app.get('/health', (_req, res) => {
+app.get(['/health', '/api/health'], (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
 })
 
@@ -49,26 +49,12 @@ app.use('/api/notifications', notificationRoutes)
 // Error handling middleware (must be last)
 app.use(errorHandler)
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`)
-  console.log(`Environment: ${process.env.NODE_ENV || 'development'}`)
-  
-  // Initialize and start notification service
-  notificationService.init()
-  notificationService.startScheduler()
-})
-
-// Graceful shutdown
-process.on('SIGTERM', async () => {
-  console.log('SIGTERM received, closing server...')
-  // SQLite doesn't need explicit connection closing like PostgreSQL
-  process.exit(0)
-})
-
-process.on('SIGINT', async () => {
-  console.log('SIGINT received, closing server...')
-  // SQLite doesn't need explicit connection closing like PostgreSQL
-  process.exit(0)
-})
-
+// Vercel imports the app; only local development owns a listener and scheduler.
+export default app
+notificationService.init()
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`)
+    notificationService.startScheduler()
+  })
+}

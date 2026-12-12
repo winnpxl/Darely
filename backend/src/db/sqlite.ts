@@ -6,6 +6,11 @@ import { randomUUID } from 'crypto';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+// A function's local filesystem cannot persist accounts across invocations.
+if (process.env.VERCEL) {
+  throw new Error('Deployment requires a hosted database adapter; local SQLite is not supported on Vercel.')
+}
+
 // Create database file in backend directory
 const dbPath = process.env.SQLITE_PATH || join(__dirname, '../../darely.db');
 

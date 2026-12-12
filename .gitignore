@@ -38,3 +38,11 @@ Thumbs.db
 # Database
 *.db
 *.sqlite
+
+# Vercel local state and SQLite journal files
+.vercel/
+*.db-wal
+*.db-shm
+.neon
+.vercel
+.env*
