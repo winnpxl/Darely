@@ -14,17 +14,17 @@ describe('personalisation',()=>{
  it('asks for a name, keeps Back above the step, and saves the onboarding choices',async()=>{
   vi.mocked(userService.updatePreferences).mockResolvedValue({...user,displayName:'Tola'});
   render(<MemoryRouter><OnboardingScreen/></MemoryRouter>);
-  const next=screen.getByRole('button',{name:'Next onboarding step'});
-  expect(next.textContent).toBe('');
+  const next=screen.getByRole('button',{name:'Next'});
+  expect(next.textContent).toBe('Next');
   fireEvent.click(next);
   const input=screen.getByLabelText('Your display name');
   expect(input).toHaveAttribute('placeholder','Preference');
   const back=screen.getByRole('button',{name:'Previous onboarding step'});
   expect(back.compareDocumentPosition(input)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(screen.getByRole('button',{name:'Save name and continue'})).toBeDisabled();
+  expect(screen.getByRole('button',{name:'Next'})).toBeDisabled();
   fireEvent.change(input,{target:{value:'Tola'}});
-  fireEvent.click(screen.getByRole('button',{name:'Save name and continue'}));
-  fireEvent.click(screen.getByRole('button',{name:'Next onboarding step'}));
+  fireEvent.click(screen.getByRole('button',{name:'Next'}));
+  fireEvent.click(screen.getByRole('button',{name:'Next'}));
   fireEvent.click(screen.getByRole('button',{name:'Find my first dare'}));
   await waitFor(()=>expect(userService.updatePreferences).toHaveBeenCalledWith({displayName:'Tola',mode:'wholesome',notificationsEnabled:false,onboardingCompleted:true}));
  });

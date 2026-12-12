@@ -53,3 +53,6 @@ button,[role="button"],.bottom-nav a{-webkit-user-select:none;user-select:none;-
 @media(hover:hover){.arrow-button:hover:not(:disabled){background:#493052}.arrow-button:hover:not(:disabled) svg{transform:translateX(3px)}.arrow-left:hover:not(:disabled){background:#eee5f3}.arrow-left:hover:not(:disabled) svg{transform:rotate(180deg) translateX(3px)}}
 @media(max-width:480px){.hero-actions .arrow-button{align-self:flex-end}.bottom-nav{gap:3px}.bottom-nav a{padding:11px 9px;font-size:12px}.onboarding-top{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){.arrow-button,.arrow-button svg{transition:none}}
+
+/* Keep the dashboard date naturally spaced. */
+.page-heading > .eyebrow{letter-spacing:normal}
