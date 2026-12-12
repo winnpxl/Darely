@@ -5,8 +5,8 @@
  * Usage: node scripts/health-check.js [backend-url]
  */
 
-const https = require('https');
-const http = require('http');
+import https from 'node:https';
+import http from 'node:http';
 
 const BACKEND_URL = process.argv[2] || 'http://localhost:5000';
 const TIMEOUT = 5000; // 5 seconds
