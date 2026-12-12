@@ -54,7 +54,8 @@ class NotificationService {
     // Run every hour at the top of the hour to check for users in various timezones
     cron.schedule('0 * * * *', async () => {
       console.log('Running hourly notification check...')
-      await this.processScheduledNotifications()
+      try { await this.processScheduledNotifications() }
+      catch (error) { console.error('Scheduled reminder run failed:', error) }
     })
 
     // Run a quick check on startup to see if we should send any notifications now
@@ -113,6 +114,7 @@ class NotificationService {
       }
     } catch (error) {
       console.error('Failed to process scheduled notifications:', error)
+      throw error
     }
   }
 

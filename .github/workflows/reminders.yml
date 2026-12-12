@@ -1,0 +1,28 @@
+name: Daily dare reminders
+
+on:
+  schedule:
+    # Offset from the busy start of the hour. User timezone determines delivery.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: production-reminders
+  cancel-in-progress: false
+
+jobs:
+  send-reminders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Process due reminders
+        env:
+          CRON_SECRET: ${{ secrets.DARELY_CRON_SECRET }}
+        run: |
+          test -n "$CRON_SECRET" || { echo 'Scheduler secret is missing'; exit 1; }
+          curl --fail-with-body --silent --show-error \
+            --connect-timeout 15 --max-time 120 \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            https://darely-one.vercel.app/api/notifications/cron
