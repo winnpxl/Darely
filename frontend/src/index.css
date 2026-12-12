@@ -56,3 +56,86 @@ button,[role="button"],.bottom-nav a{-webkit-user-select:none;user-select:none;-
 
 /* Keep the dashboard date naturally spaced. */
 .page-heading > .eyebrow{letter-spacing:normal}
+
+/* Night palette: warm ink surfaces, lavender actions, sage and peach accents. */
+:root.dark{
+ color-scheme:dark;color:var(--text-primary);background:var(--bg-primary);
+ --bg-primary:#1c191e;--bg-secondary:#262229;--bg-tertiary:#302b33;
+ --text-primary:#f0e9ee;--text-secondary:#c2b5c3;--text-tertiary:#ad9faf;
+ --border:#49404d;--accent-surface:#3c3048;--accent-border:#80658f;--accent-text:#ddc5ed;
+ --mode-primary:#cbb0df;--mode-secondary:#aa88c0;
+}
+.dark .topbar,.dark .setting-row,.dark .history-item,.dark .name-form{border-color:var(--border)}
+.dark :is(.panel,.stat-card,.choice,.check-item,.darely-option,.field input,.theme-select,.icon-button){background:var(--bg-secondary);border-color:var(--border);color:var(--text-primary)}
+.dark :is(.lede,.small-copy,.topbar-note,.hero-dare p,.mood-note,.shuffle-row p,.principle p,.setting-row p,.history-item p,.choice p,.onboard-intro p,.challenge-main p,.story-copy,.form-foot){color:var(--text-secondary)}
+.dark :is(.eyebrow,.section-label,.day,.stat-label,.story-footer,.form-fineprint,.empty-state,.password-field button){color:var(--text-tertiary)}
+.dark :is(.brand-mark,.avatar,.choice-icon){background:var(--accent-surface);color:var(--accent-text)}
+.dark .brand-dot,.dark .choice>svg,.dark .stat-card svg{color:var(--accent-text)}
+.dark .bottom-nav{background:#262229f5;border-color:var(--border);box-shadow:0 8px 35px #00000030}
+.dark .bottom-nav a,.dark .mood-options button{color:var(--text-secondary);border-color:var(--border)}
+.dark :is(.bottom-nav a.active,.mood-options button[aria-pressed=true],.choice[aria-pressed=true]){background:var(--accent-surface);border-color:var(--accent-border);color:var(--accent-text)}
+.dark :is(.hero-dare,.challenge-main,.onboard-intro,.darely-card){background:#342b3e;border-color:#56435f}
+.dark .hero-dare.focus{background:#29372b;border-color:#495e43}
+.dark .hero-dare.chaos{background:#402f27;border-color:#70503b}
+.dark .hero-dare.focus p{color:#c0cfb8}
+.dark .hero-dare.chaos p{color:#dec1ac}
+.dark .pill{background:#ffffff09;border-color:#ffffff29;color:inherit}
+.dark .streak-panel{background:#302a25;border-color:#4b4036}
+.dark .principle{background:var(--bg-tertiary)}
+.dark .shuffle-row{border-color:#66516f}
+.dark .day span{border-color:#66594e}
+.dark .day.today span{background:var(--accent-surface);border-color:#b496c7;color:var(--accent-text)}
+.dark .day.done span{background:#c5a8d8;border-color:#c5a8d8;color:#281e30}
+.dark :is(.btn-primary,.darely-btn-primary){background:#d4b9e5;color:#2b2032}
+.dark :is(.btn-secondary,.darely-btn-secondary){background:var(--bg-secondary);border-color:#72617c;color:var(--text-primary)}
+.dark :is(.btn-ghost,.text-button,.back-link,.form-foot a){color:var(--accent-text)}
+.dark .switch{background:#65586d}
+.dark .switch[aria-checked=true]{background:#c6a6dc}
+.dark .switch span{background:#f9f3fb}
+.dark .switch[aria-checked=true] span{background:#30213c}
+.dark .field input::placeholder{color:#a697ac}
+.dark .step-dots span{background:#4c4053}
+.dark .step-dots span.active{background:#c4a4d8}
+.dark .check-dot{border-color:#8b7499}
+.dark .check-item[aria-pressed=true] .check-dot{background:#c6a6dc;border-color:#c6a6dc;color:#2b2032}
+.dark :is(.history-check,.completion-medal,.toast){background:#2f402e;color:#c2d8ac}
+.dark .completion-streak{background:#403324;border-color:#6c5437;color:#e4c69e}
+.dark .notice{background:#422c2b;border-color:#79504a;color:#f0bbb0}
+.dark .empty-state h3{color:var(--text-primary)}
+.dark .auth-story{background:#33293e}
+.dark .auth-story .story-copy{color:var(--text-secondary)}
+.dark .art-tile{background:#3d3542;border-color:#655470;box-shadow:0 12px 0 #251d2d}
+.dark .art-tile:nth-child(2){background:#624733}
+.dark .art-tile:nth-child(3){background:#43543b}
+.dark .skeleton{background-image:linear-gradient(100deg,#2c2631 30%,#3b3242 50%,#2c2631 70%)}
+.dark .arrow-button{background:#c6a6dc;border-color:#c6a6dc;color:#2b2032;box-shadow:0 3px 0 #80618f}
+.dark .arrow-left{background:transparent;color:var(--accent-text);border-color:#72617c;box-shadow:none}
+.dark :is(button,a,input,select):focus-visible{outline-color:#d2afea}
+@media(hover:hover) and (pointer:fine){
+ .dark :is(.btn-primary,.darely-btn-primary):hover{background:#e1cbef}
+ .dark :is(.btn-secondary,.choice,.icon-button,.bottom-nav a):hover{background:#3a3042}
+ .dark .bottom-nav a.active:hover{background:#493857}
+ .dark .arrow-button:hover:not(:disabled){background:#dec5ed}
+ .dark .arrow-left:hover:not(:disabled){background:var(--accent-surface)}
+}
+.dark .bottom-nav a:active{background:var(--accent-surface)}
+
+/* Keyboard toggles respond immediately; pointer feedback stays subtle. */
+.switch:focus-visible span{transition:none}
+
+/* A quiet date in the dashboard header, without a dividing rule. */
+.topbar{border-bottom:0}
+.topbar-date{font-size:13px;line-height:1.5;letter-spacing:normal;color:var(--text-secondary);text-align:right}
+@media(max-width:760px){.topbar-date{font-size:12px}}
+
+/* Only theme changes crossfade; normal component interactions keep their timing. */
+@media(prefers-reduced-motion:no-preference){
+ html.theme-transition,
+ html.theme-transition *,
+ html.theme-transition *::before,
+ html.theme-transition *::after{
+  transition-property:background-color,color,border-color,outline-color,box-shadow,fill,stroke!important;
+  transition-duration:220ms!important;
+  transition-timing-function:ease!important;
+ }
+}

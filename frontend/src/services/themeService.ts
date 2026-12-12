@@ -2,6 +2,7 @@ export type Theme = 'light' | 'dark' | 'system';
 
 class ThemeService {
   private currentTheme: Theme = 'system';
+  private transitionTimer: ReturnType<typeof setTimeout> | undefined;
   private mediaQuery: MediaQueryList;
   private listeners: Set<(isDark: boolean) => void> = new Set();
 
@@ -12,9 +13,8 @@ class ThemeService {
   }
 
   private initializeTheme() {
-    // Force system theme so UI always matches device native theme
-    this.currentTheme = 'system';
-    localStorage.setItem('theme', 'system');
+    const saved = localStorage.getItem('theme');
+    this.currentTheme = saved === 'light' || saved === 'dark' ? saved : 'system';
 
     this.applyTheme();
   }
@@ -35,7 +35,7 @@ class ThemeService {
     
     if (isDark) {
       document.documentElement.classList.add('dark');
-      document.documentElement.style.colorScheme = 'light';
+      document.documentElement.style.colorScheme = 'dark';
     } else {
       document.documentElement.classList.remove('dark');
       document.documentElement.style.colorScheme = 'light';
@@ -43,7 +43,7 @@ class ThemeService {
 
     const themeColorMeta = document.querySelector('meta[name="theme-color"]');
     if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', '#f8f7f2');
+      themeColorMeta.setAttribute('content', isDark ? '#1c191e' : '#f8f7f2');
     }
   }
 
@@ -69,10 +69,16 @@ class ThemeService {
     return this.currentTheme;
   }
 
-  public setTheme(_theme: Theme) {
-    // Keep public API stable but enforce system preference.
-    this.currentTheme = 'system';
-    localStorage.setItem('theme', 'system');
+  public setTheme(theme: Theme) {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      clearTimeout(this.transitionTimer);
+      document.documentElement.classList.add('theme-transition');
+      this.transitionTimer = setTimeout(() => {
+        document.documentElement.classList.remove('theme-transition');
+      }, 240);
+    }
+    this.currentTheme = theme;
+    localStorage.setItem('theme', theme);
     this.applyTheme();
     this.notifyListeners();
   }
@@ -92,6 +98,8 @@ class ThemeService {
   }
 
   public cleanup() {
+    clearTimeout(this.transitionTimer);
+    document.documentElement.classList.remove('theme-transition');
     this.mediaQuery.removeEventListener('change', this.handleSystemThemeChange);
     this.listeners.clear();
   }

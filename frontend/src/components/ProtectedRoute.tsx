@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 
 interface ProtectedRouteProps {
@@ -6,7 +6,9 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
-  const { isAuthenticated, loading } = useAuthStore();
+  const { isAuthenticated, loading, user } = useAuthStore();
+
+  const { pathname } = useLocation();
 
   if (loading) {
     return (
@@ -20,5 +22,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     return <Navigate to="/signin" replace />;
   }
 
+  if (user?.onboardingCompleted === false && pathname !== '/onboarding') {
+    return <Navigate to="/onboarding" replace />;
+  }
+  if (user?.onboardingCompleted && pathname === '/onboarding') {
+    return <Navigate to="/" replace />;
+  }
   return <>{children}</>;
 };

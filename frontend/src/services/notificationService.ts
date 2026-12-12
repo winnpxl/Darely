@@ -61,6 +61,8 @@ class NotificationService {
     }
 
     try {
+      const publicKey = await this.getVapidPublicKey();
+      if (!publicKey) return false;
       // Register service worker if not already registered
       const registration = await this.getServiceWorkerRegistration();
       if (!registration) {
@@ -78,7 +80,7 @@ class NotificationService {
       // Create new subscription
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: this.urlBase64ToUint8Array(this.getVapidPublicKey()).buffer as BufferSource
+        applicationServerKey: this.urlBase64ToUint8Array(publicKey).buffer as BufferSource
       });
 
       return await this.sendSubscriptionToBackend(subscription);
@@ -173,6 +175,19 @@ class NotificationService {
   /**
    * Get or register service worker
    */
+  private waitForActiveWorker(): Promise<ServiceWorkerRegistration | null> {
+    return new Promise(resolve => {
+      const timeout = setTimeout(() => resolve(null), 10000);
+      navigator.serviceWorker.ready.then(registration => {
+        clearTimeout(timeout);
+        resolve(registration);
+      }, () => {
+        clearTimeout(timeout);
+        resolve(null);
+      });
+    });
+  }
+
   private async getServiceWorkerRegistration(): Promise<ServiceWorkerRegistration | null> {
     if (!('serviceWorker' in navigator)) {
       return null;
@@ -182,12 +197,13 @@ class NotificationService {
       // Check if already registered
       const registration = await navigator.serviceWorker.getRegistration();
       if (registration) {
-        return registration;
+        return registration.active ? registration : await this.waitForActiveWorker();
       }
 
       // Register new service worker (will be created in PWA implementation)
       // For now, we'll use a minimal service worker
-      return await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      return await this.waitForActiveWorker();
     } catch (error) {
       console.error('Service worker registration failed:', error);
       return null;
@@ -214,7 +230,7 @@ class NotificationService {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(subscriptionData)
+        body: JSON.stringify({ subscription: subscriptionData })
       });
 
       return response.ok;
@@ -279,10 +295,14 @@ class NotificationService {
   /**
    * Get VAPID public key (this would normally come from environment variables)
    */
-  private getVapidPublicKey(): string {
-    // This is a placeholder - in a real app, this would come from environment variables
-    // For now, we'll use a dummy key that matches the backend
-    return 'BEl62iUYgUivxIkv69yViEuiBIa40HI80NM9f53NlqKOYWXvTBHm4bjyPjs7VJSPJGzVUjzltiMrvfhfQlEQe2Q';
+  private async getVapidPublicKey(): Promise<string | null> {
+    const token = localStorage.getItem('token');
+    const response = await fetch(`${this.baseUrl}/notifications/config`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) return null;
+    const config = await response.json();
+    return config.enabled ? config.publicKey : null;
   }
 }
 

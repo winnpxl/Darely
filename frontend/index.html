@@ -7,6 +7,16 @@
     <meta name="description" content="Darely - One dare, every day. Build your streak and grow through daily challenges." />
     <meta name="theme-color" content="#f8f7f2" />
     
+    <!-- Apply the saved appearance before the first paint. -->
+    <script>
+      try {
+        const theme = localStorage.getItem('theme');
+        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1c191e' : '#f8f7f2');
+      } catch (_) {}
+    </script>
     <!-- PWA Manifest -->
     <link rel="preload" href="/fonts/BrittiSansTrial-Regular.otf" as="font" type="font/otf" crossorigin />
     

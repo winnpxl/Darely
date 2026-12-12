@@ -143,6 +143,17 @@ try {
     assert.equal(prefs.user.displayName, 'Chiamaka')
     assert.equal(prefs.user.onboardingCompleted, true)
     assert.equal((await request('/api/auth/verify','GET',undefined,signup.token)).user.displayName,'Chiamaka')
+    const deniedCron=await fetch(base+'/api/notifications/cron')
+    assert.equal(deniedCron.status,401)
+    process.env.CRON_SECRET='isolated-cron-test-secret'
+    const unavailableCron=await fetch(base+'/api/notifications/cron',{headers:{Authorization:'Bearer isolated-cron-test-secret'}})
+    assert.equal(unavailableCron.status,503)
+    const pushConfig=await request('/api/notifications/config','GET',undefined,signup.token)
+    assert.equal(typeof pushConfig.enabled,'boolean')
+    assert.equal(pushConfig.privateKey,undefined)
+    await request('/api/notifications/subscribe','POST',{subscription:{endpoint:'https://example.com/test-push',keys:{p256dh:'test-key',auth:'test-auth'}}},signup.token)
+    await request('/api/notifications/subscribe','POST',{subscription:{endpoint:'https://example.com/test-push',keys:{p256dh:'updated-key',auth:'test-auth'}}},signup.token)
+    await request('/api/notifications/unsubscribe','DELETE',undefined,signup.token)
     const today = await request(
       '/api/dares/today',
       'GET',

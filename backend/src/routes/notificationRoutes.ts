@@ -6,8 +6,28 @@ import { randomUUID } from 'node:crypto'
 
 const router = Router()
 
-// All notification routes require authentication
+// Hosted schedulers authenticate separately from browser sessions.
+router.get('/cron', async (req, res, next) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  try {
+    if (!await notificationService.runScheduledNotifications()) {
+      return res.status(503).json({ error: 'Reminders are not configured' });
+    }
+    return res.json({ success: true });
+  } catch (error) { return next(error); }
+});
+
+// All remaining notification routes require authentication
 router.use(authenticate)
+
+// Public key only; private signing material never leaves the backend.
+router.get('/config', (_req, res) => {
+  const publicKey = process.env.VAPID_PUBLIC_KEY;
+  res.json({ enabled: Boolean(publicKey && process.env.VAPID_PRIVATE_KEY), publicKey: publicKey || null });
+})
 
 // POST /api/notifications/subscribe
 router.post(

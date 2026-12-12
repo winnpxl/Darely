@@ -29,6 +29,7 @@ export default defineConfig({
         ]
       },
       workbox: {
+        importScripts: ['/push-handlers.js'],
         // Cache static assets
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         // Runtime caching for API calls

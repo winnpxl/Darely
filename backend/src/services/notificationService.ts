@@ -36,6 +36,12 @@ class NotificationService {
     console.log('Notification service initialized')
   }
 
+  public async runScheduledNotifications(): Promise<boolean> {
+    if (!this.isInitialized) return false;
+    await this.processScheduledNotifications();
+    return true;
+  }
+
   /**
    * Start the notification scheduler
    */

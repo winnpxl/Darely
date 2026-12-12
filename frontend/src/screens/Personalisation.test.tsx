@@ -2,13 +2,16 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { OnboardingScreen } from './OnboardingScreen';
+import { ThemeProvider } from '../contexts/ThemeContext';
 import { SettingsScreen } from './SettingsScreen';
 import { useAuthStore } from '../stores/authStore';
+import { notificationService } from '../services/notificationService';
 import { userService } from '../services/userService';
+vi.hoisted(()=>{Object.defineProperty(window,'matchMedia',{writable:true,value:vi.fn().mockReturnValue({matches:false,addEventListener:vi.fn(),removeEventListener:vi.fn()})});});
 vi.mock('../services/userService',()=>({userService:{updatePreferences:vi.fn()}}));
-vi.mock('../services/notificationService',()=>({notificationService:{isSupported:()=>false}}));
+vi.mock('../services/notificationService',()=>({notificationService:{isSupported:vi.fn(()=>false),requestPermission:vi.fn(),subscribe:vi.fn()}}));
 const user={id:'test',email:'private@example.com',displayName:'Preference',currentMode:'chill' as const,currentStreak:0,longestStreak:0,totalCompletions:0,notificationsEnabled:false,lastActiveDate:null,createdAt:'2026-12-01'};
-beforeEach(()=>{vi.clearAllMocks();useAuthStore.setState({user,isAuthenticated:true,loading:false});});
+beforeEach(()=>{window.matchMedia=vi.fn().mockReturnValue({matches:false,addEventListener:vi.fn(),removeEventListener:vi.fn()});vi.clearAllMocks();useAuthStore.setState({user,isAuthenticated:true,loading:false});});
 afterEach(cleanup);
 describe('personalisation',()=>{
  it('asks for a name, keeps Back above the step, and saves the onboarding choices',async()=>{
@@ -28,9 +31,32 @@ describe('personalisation',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Find my first dare'}));
   await waitFor(()=>expect(userService.updatePreferences).toHaveBeenCalledWith({displayName:'Tola',mode:'wholesome',notificationsEnabled:false,onboardingCompleted:true}));
  });
+ it('restores an interrupted draft and keeps onboarding open if subscription fails',async()=>{
+  localStorage.setItem('onboarding:test',JSON.stringify({step:3,displayName:'Tola',mode:'wholesome'}));
+  vi.mocked(notificationService.isSupported).mockReturnValue(true);
+  vi.mocked(notificationService.requestPermission).mockResolvedValue('granted');
+  vi.mocked(notificationService.subscribe).mockResolvedValue(false);
+  const view=render(<MemoryRouter><OnboardingScreen/></MemoryRouter>);
+  expect(screen.getByText('A friendly little nudge.')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'Enable reminders and start'}));
+  await screen.findByText(/Reminders couldn’t be enabled/);
+  expect(userService.updatePreferences).not.toHaveBeenCalled();
+  vi.mocked(userService.updatePreferences).mockResolvedValue({...user,onboardingCompleted:true});
+  fireEvent.click(screen.getByRole('button',{name:'Maybe later. Let’s explore.'}));
+  await waitFor(()=>expect(userService.updatePreferences).toHaveBeenCalledWith({displayName:'Tola',mode:'wholesome',notificationsEnabled:false,onboardingCompleted:true}));
+  expect(localStorage.getItem('onboarding:test')).toBeNull();
+  view.unmount();
+  vi.mocked(notificationService.isSupported).mockReturnValue(false);
+ });
  it('provides direct Settings navigation and lets a user edit their name',async()=>{
   vi.mocked(userService.updatePreferences).mockResolvedValue({...user,displayName:'Amaka'});
-  render(<MemoryRouter><SettingsScreen/></MemoryRouter>);
+  render(<MemoryRouter><ThemeProvider><SettingsScreen/></ThemeProvider></MemoryRouter>);
+  const darkMode=screen.getByRole('switch',{name:'Dark mode'});
+  fireEvent.click(darkMode);
+  expect(darkMode).toHaveAttribute('aria-checked','true');
+  expect(localStorage.getItem('theme')).toBe('dark');
+  fireEvent.click(darkMode);
+  expect(darkMode).toHaveAttribute('aria-checked','false');
   expect(screen.getByRole('link',{name:'Settings'})).toHaveAttribute('href','/settings');
   fireEvent.click(screen.getByRole('button',{name:'Edit display name'}));
   const input=screen.getByLabelText('What do we call you?');
