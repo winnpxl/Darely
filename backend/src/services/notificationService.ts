@@ -1,3 +1,4 @@
+import { validatePushEndpoint } from './pushValidation.js'
 import cron from 'node-cron'
 import webpush from 'web-push'
 import { query } from '../db/index.js'
@@ -390,6 +391,7 @@ class NotificationService {
     subscription: any,
     payload: NotificationPayload
   ): Promise<void> {
+    validatePushEndpoint(subscription.endpoint)
     const pushSubscription = {
       endpoint: subscription.endpoint,
       keys: {
@@ -399,6 +401,7 @@ class NotificationService {
     }
 
     await webpush.sendNotification(pushSubscription, JSON.stringify(payload), {
+      timeout: 10000,
       TTL: 24 * 60 * 60, // 24 hours
       urgency: 'normal',
     })

@@ -9,7 +9,7 @@ const router = Router()
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,
-  skipSuccessfulRequests: true,
+  skipSuccessfulRequests: false,
   message: { error: 'Too many attempts. Please try again in 15 minutes.' },
   standardHeaders: true,
   legacyHeaders: false,

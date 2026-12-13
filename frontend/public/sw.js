@@ -62,7 +62,7 @@ self.addEventListener('fetch', (event) => {
 
   // Handle API requests with network-first strategy
   if (url.pathname.startsWith('/api/')) {
-    event.respondWith(networkFirstStrategy(request));
+    event.respondWith(fetch(request));
     return;
   }
 
@@ -90,12 +90,6 @@ async function networkFirstStrategy(request) {
   try {
     // Try network first
     const networkResponse = await fetch(request);
-    
-    // If successful, cache the response (for API calls)
-    if (networkResponse.ok && request.url.includes('/api/')) {
-      const cache = await caches.open(API_CACHE);
-      cache.put(request, networkResponse.clone());
-    }
     
     return networkResponse;
   } catch (error) {
